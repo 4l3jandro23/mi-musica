@@ -1,12 +1,19 @@
 {
  "version": "2026-11-20a",
- "at": "2026-11-29T16:43:03.610Z",
+ "at": "2026-11-29T16:46:03.618Z",
  "aparato": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
  "pantalla": "1368x673",
- "pausaSeg": 45,
+ "pausaSeg": 190,
  "cola": 0,
  "permisosQueFaltan": [],
  "fallos": [
+  {
+   "at": 1795970653009,
+   "donde": "freno",
+   "msg": "Spotify ha frenado: pausa de 5 min (nivel 2)",
+   "st": 429,
+   "ruta": "DELETE /playlists/4DRC5HghgQNnaCnMaZlbwK/items"
+  },
   {
    "at": 1795970568603,
    "donde": "freno",
@@ -209,13 +216,6 @@
    "msg": "Spotify ha frenado: pausa de 1 min (nivel 1)",
    "st": 429,
    "ruta": "GET /playlists/5NllQrnegDoHg0BeTlD9FJ/items"
-  },
-  {
-   "at": 1795467713925,
-   "donde": "sin capturar",
-   "msg": "Cannot set properties of null (setting 'hidden')",
-   "st": 0,
-   "ruta": ""
   }
  ],
  "diagnostico": null
