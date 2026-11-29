@@ -1,12 +1,19 @@
 {
  "version": "2026-11-20a",
- "at": "2026-11-29T16:46:03.618Z",
+ "at": "2026-11-29T16:51:32.629Z",
  "aparato": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
- "pantalla": "1368x673",
- "pausaSeg": 190,
+ "pantalla": "1368x617",
+ "pausaSeg": 885,
  "cola": 0,
  "permisosQueFaltan": [],
  "fallos": [
+  {
+   "at": 1795971077623,
+   "donde": "freno",
+   "msg": "Spotify ha frenado: pausa de 15 min (nivel 3)",
+   "st": 429,
+   "ruta": "POST /me/playlists"
+  },
   {
    "at": 1795970653009,
    "donde": "freno",
@@ -209,13 +216,6 @@
    "msg": "Spotify ha pedido parar un rato. La Fonoteca vuelve a intentarlo solo dentro de 60 segundos (si insistiera antes, Spotify alargaría el castigo). Mientras, lo guardado funciona y los cambios van a la cola.",
    "st": 429,
    "ruta": ""
-  },
-  {
-   "at": 1795473040360,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 1 min (nivel 1)",
-   "st": 429,
-   "ruta": "GET /playlists/5NllQrnegDoHg0BeTlD9FJ/items"
   }
  ],
  "diagnostico": null
