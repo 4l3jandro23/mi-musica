@@ -1,12 +1,19 @@
 {
  "version": "2026-11-20a",
- "at": "2026-11-29T15:33:43.689Z",
+ "at": "2026-11-29T16:43:03.610Z",
  "aparato": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
  "pantalla": "1368x673",
- "pausaSeg": 0,
+ "pausaSeg": 45,
  "cola": 0,
  "permisosQueFaltan": [],
  "fallos": [
+  {
+   "at": 1795970568603,
+   "donde": "freno",
+   "msg": "Spotify ha frenado: pausa de 1 min (nivel 1)",
+   "st": 429,
+   "ruta": "POST /playlists/3O2emrHbsEnA8CokYDz1Cr/items"
+  },
   {
    "at": 1795966318630,
    "donde": "Abriendo la imagen",
@@ -205,13 +212,6 @@
   },
   {
    "at": 1795467713925,
-   "donde": "sin capturar",
-   "msg": "Cannot set properties of null (setting 'hidden')",
-   "st": 0,
-   "ruta": ""
-  },
-  {
-   "at": 1795466885586,
    "donde": "sin capturar",
    "msg": "Cannot set properties of null (setting 'hidden')",
    "st": 0,
