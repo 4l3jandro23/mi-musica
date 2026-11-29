@@ -1,12 +1,26 @@
 {
  "version": "2026-11-20a",
- "at": "2026-11-29T15:30:42.820Z",
+ "at": "2026-11-29T15:33:43.689Z",
  "aparato": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
  "pantalla": "1368x673",
  "pausaSeg": 0,
  "cola": 0,
  "permisosQueFaltan": [],
  "fallos": [
+  {
+   "at": 1795966318630,
+   "donde": "Abriendo la imagen",
+   "msg": "Eso no parece un enlace a una imagen (tiene que empezar por http)",
+   "st": 0,
+   "ruta": ""
+  },
+  {
+   "at": 1795966288395,
+   "donde": "Abriendo la imagen",
+   "msg": "No he podido abrir esa imagen. Prueba con «Copiar imagen» en el navegador y luego «Pegar».",
+   "st": 0,
+   "ruta": ""
+  },
   {
    "at": 1795966227811,
    "donde": "Abriendo la imagen",
@@ -198,20 +212,6 @@
   },
   {
    "at": 1795466885586,
-   "donde": "sin capturar",
-   "msg": "Cannot set properties of null (setting 'hidden')",
-   "st": 0,
-   "ruta": ""
-  },
-  {
-   "at": 1795466705577,
-   "donde": "sin capturar",
-   "msg": "Cannot set properties of null (setting 'hidden')",
-   "st": 0,
-   "ruta": ""
-  },
-  {
-   "at": 1795466623251,
    "donde": "sin capturar",
    "msg": "Cannot set properties of null (setting 'hidden')",
    "st": 0,
