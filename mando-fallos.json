@@ -1,12 +1,19 @@
 {
  "version": "2026-11-20a",
- "at": "2026-12-04T18:49:47.596Z",
+ "at": "2026-12-04T18:57:49.259Z",
  "aparato": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
  "pantalla": "1368x673",
- "pausaSeg": 45,
+ "pausaSeg": 285,
  "cola": 0,
  "permisosQueFaltan": [],
  "fallos": [
+  {
+   "at": 1796410654241,
+   "donde": "freno",
+   "msg": "Spotify ha frenado: pausa de 5 min (nivel 2)",
+   "st": 429,
+   "ruta": "GET /me/player/recently-played"
+  },
   {
    "at": 1796410172575,
    "donde": "freno",
@@ -209,13 +216,6 @@
    "msg": "Spotify ha frenado: pausa de 15 min (nivel 3)",
    "st": 429,
    "ruta": "PUT /playlists/0okUSkLvqx2DzHRX2Ifv3B/images"
-  },
-  {
-   "at": 1795473166620,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 5 min (nivel 2)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
   }
  ],
  "diagnostico": null
