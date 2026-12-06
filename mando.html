@@ -1825,7 +1825,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-06b';
+const VERSION = '2026-12-06c';
 const CONECTAR = 'mando.html?conectar=mando';
 
 /* ---------------- iconos (trazo, estilo Lucide) ---------------- */
@@ -2914,13 +2914,14 @@ $('#bnav').onclick = e => {
   const b = e.target.closest('[data-t]'); if (!b) return;
   if (b.dataset.t !== '_mas') return irATab(b.dataset.t);
   hoja('<h2>Más</h2><div class="opc">' + TABS.filter(t => PRINCIPALES.indexOf(t.id) < 0).map(t => '<button data-t="' + t.id + '">' + ic(t.ic) + '<span>' + t.txt + (SUB_TAB[t.id] ? '<span class="sub">' + SUB_TAB[t.id] + '</span>' : '') + '</span></button>').join('') +
-    '<div class="sec">Herramientas</div><button data-x="explorar">' + ic('buscar') + '<span>Explorar tu biblioteca<span class="sub">por artista, año y género, con fotos y biografías</span></span></button><button data-x="ira">' + ic('buscar') + '<span>Ir a…<span class="sub">busca cualquier playlist, disco, artista o herramienta</span></span></button>' +
+    '<div class="sec">Herramientas</div><button data-x="descartadas">' + ic('papelera') + '<span>Descartadas<span class="sub">lo que tuviste en Me gusta y ya no está ni ahí ni en ninguna playlist</span></span></button><button data-x="explorar">' + ic('buscar') + '<span>Explorar tu biblioteca<span class="sub">por artista, año y género, con fotos y biografías</span></span></button><button data-x="ira">' + ic('buscar') + '<span>Ir a…<span class="sub">busca cualquier playlist, disco, artista o herramienta</span></span></button>' +
     '<button data-x="comparar">' + ic('unir') + '<span>Comparar dos listas<span class="sub">qué comparten y qué no</span></span></button>' +
     '<div class="sec">Ajustes</div><button data-x="cupo">' + ic('grafica') + 'Tu cupo de Spotify</button><button data-x="aj">' + ic('ajustes') + 'Conexión, copias y tema</button></div>', h => {
       h.querySelector('.opc').onclick = ev => {
         const x = ev.target.closest('[data-t],[data-x]'); if (!x) return;
         cerrarHoja(true);
         if (x.dataset.x === 'explorar') { location.href = 'biblioteca.html'; return; }
+        if (x.dataset.x === 'descartadas') return abrirDescartadas();
         if (x.dataset.t) irATab(x.dataset.t); else if (x.dataset.x === 'cupo') hojaCupo(); else if (x.dataset.x === 'ira') hojaIrA(); else if (x.dataset.x === 'sorpresa') sorprendeme(); else if (x.dataset.x === 'triaje') abrirTriaje(); else if (x.dataset.x === 'partir') partirMeGusta(); else if (x.dataset.x === 'portadas') hojaPortadas(); else if (x.dataset.x === 'rulgen') misCasasYMoods().then(C => ruletaCasas(C.casas)).catch(e => toast(explicarError(e))); else if (x.dataset.x === 'juego') hojaJuego(); else if (x.dataset.x === 'etq') etiquetarTodo(); else if (x.dataset.x === 'comparar') hojaComparar(); else if (x.dataset.x === 'imagen') hojaCompartir(); else hojaAjustes();
       };
     });
