@@ -1825,7 +1825,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-11-20a';
+const VERSION = '2026-12-06a';
 const CONECTAR = 'mando.html?conectar=mando';
 
 /* ---------------- iconos (trazo, estilo Lucide) ---------------- */
@@ -2015,12 +2015,14 @@ async function motivo(res) {
    rafagas (sobre todo a las apps en modo desarrollo) con pausas de horas;
    ir un poco mas despacio sale muchisimo mas rapido. */
 let _prox = 0, _lentoHasta = 0;
+/* lecturas largas (Descartadas) suben el hueco minimo entre peticiones */
+let _pasoMin = 0;
 async function ritmo() {
   /* Gobernador: tras un aviso de Spotify se va mucho mas despacio 10
      minutos, y aunque no haya aviso, si en los ultimos 30 s ya van muchas
      peticiones se frena solo ANTES de que Spotify castigue. */
   const n = enVentana();
-  const hueco = Date.now() < _lentoHasta ? 1000 : n > UMBRAL_ALTO ? 1100 : n > UMBRAL_MEDIO ? 550 : 200;
+  const hueco = Math.max(_pasoMin, Date.now() < _lentoHasta ? 1000 : n > UMBRAL_ALTO ? 1100 : n > UMBRAL_MEDIO ? 550 : 200);
   const ahora = Date.now(), t = Math.max(ahora, _prox);
   _prox = t + hueco;
   if (t > ahora) await sleep(t - ahora);
@@ -4985,6 +4987,7 @@ function hojaIrA() {
     ['Tus años: tus canciones de cada año', 'tiempo', () => irATab('tiempo')],
     ['Rescate: recupera lo que quitaste de Me gusta', 'rescate', () => irATab('rescate')],
     ['Lo que quitaste de Me gusta: repasar y recuperar', 'corazon', () => abrirQuitadas()],
+    ['Descartadas: lo que ya no está en Me gusta ni en ninguna playlist', 'papelera', () => abrirDescartadas()],
     ['Limpiar a quién sigues en Spotify', 'personaMenos', () => hojaLimpiarSeguidos()],
     ['Comparar dos listas', 'unir', () => hojaComparar()],
     ['Ordenar la bandeja (lo nuevo)', 'play', () => ordenarBandeja()],
@@ -8489,7 +8492,7 @@ $('#accion').onclick = async e => {
   if (a === 'anadir') return elegirDestino(ps, false);
   if (a === 'mover') return elegirDestino(ps, true);
   if (a === 'quitar') return quitarDeFuente(ps);
-  if (a === 'like') return darLike(ps);
+  if (a === 'like') return darLike(ps).then(ok => { if (ok) descartadasSacar(ps.map(p => p.uri)); return ok; });
   if (a.indexOf('rapido:') === 0) { const pl = destinosRapidos().find(p => p.id === a.slice(7)); if (pl) return anadirAPlaylist(pl, ps); return; }
   if (a === 'repasar') return repasar(S.fuente, ps);
   if (a === 'etiquetar') return hojaEtiquetar(ps);
@@ -8524,10 +8527,11 @@ async function elegirDestino(ps, mover) {
         if (id === '_nueva') {
           const np = await hojaNuevaPlaylist(ps.filter(p => !p.local).map(p => p.uri));
           ok = !!np;
+          if (ok) descartadasSacar(ps.filter(p => !p.local).map(p => p.uri), np.id);
           if (ok && mover) await quitarDeFuente(ps, true, ps.length + ' movidas a «' + np.name + '»');
           return;
         }
-        if (id === '_likes') ok = await darLike(ps);
+        if (id === '_likes') { ok = await darLike(ps); if (ok) descartadasSacar(ps.map(p => p.uri)); }
         else ok = await anadirAPlaylist(lista.find(p => p.id === id), ps);
         if (ok && mover) await quitarDeFuente(ps, true, ps.length + ' movidas a ' + (id === '_likes' ? 'Me gusta' : '«' + lista.find(p => p.id === id).name + '»'));
       };
@@ -8550,6 +8554,7 @@ async function anadirAPlaylist(dest, ps) {
     apuntar(uris.length + ' añadidas a «' + dest.name + '»', PREFS.saltarRepes ? { t: 'plQuitar', pid: dest.id, uris: uris } : null);
     recordarDestino(dest.id);
     S.playlists = null;
+    descartadasSacar(ps.filter(p => !p.local).map(p => p.uri), dest.id);
     toast(uris.length + ' añadidas a «' + dest.name + '»' + (saltadas ? ' (' + saltadas + ' ya estaban)' : ''));
     return true;
   }, 'Añadiendo');
@@ -9745,6 +9750,90 @@ async function abrirQuitadas() {
   if (!l) { toast('Primero tengo que leer tus Me gusta enteros en este aparato'); return irATab('likes'); }
   if (!l.length) { toast('No has quitado nada de Me gusta'); return; }
   abrirFuente({ kind: 'lista', id: 'quitadas', name: 'Lo que quitaste de Me gusta', editable: false, meta: null, pistas: null }, async () => conK(l));
+}
+/* ============================================================
+   DESCARTADAS: lo que estuvo alguna vez en Me gusta y hoy no está ni en
+   Me gusta ni en ninguna playlist tuya. Es el histórico de descartes:
+   desde aquí se marcan y se devuelven a una playlist (o a Me gusta).
+   Para saber qué hay en tus playlists las lee DESPACIO (una petición
+   cada 1,5 s) y guarda cada una en el aparato: la segunda vez solo
+   pide las que han cambiado.
+   ============================================================ */
+const PASO_LENTO = 1500;
+/* convierte filas de copias viejas (formas distintas) en canciones */
+function pistaDeCopia(x) {
+  if (!x) return null;
+  if (Array.isArray(x)) return /^spotify:track:/.test(String(x[0])) ? histDeFila(x) : null;
+  if (typeof x !== 'object') return null;
+  const id = x.id || (x.uri && String(x.uri).split(':')[2]);
+  const uri = x.uri || (id ? 'spotify:track:' + id : null);
+  if (!uri || !/^spotify:track:[A-Za-z0-9]{22}$/.test(uri)) return null;
+  if (x.title && Array.isArray(x.artists) && x.artists.length && typeof x.artists[0] === 'object') return Object.assign({ id: id, tipo: 'track', ms: 0, album: '' }, x, { uri: uri });
+  let arts = x.artists || x.artistas || x.artist || x.artista || x.a || [];
+  if (!Array.isArray(arts)) arts = String(arts).split(/,\s*/);
+  arts = arts.map(a => typeof a === 'object' ? { name: a.name || a.nombre || '' } : { name: String(a) }).filter(a => a.name);
+  return { uri: uri, id: id, tipo: 'track', title: x.title || x.name || x.titulo || x.t || '', artists: arts, album: typeof x.album === 'object' ? (x.album && x.album.name) || '' : (x.album || ''), year: String(x.year || x.anyo || ''), ms: x.ms || 0, added: x.added || x.added_at || x.fecha || x.alta || 0 };
+}
+async function copiasViejas() {
+  const out = [], db = await idb(); if (!db) return out;
+  const claves = await new Promise(ok => { try { const r = db.transaction('kv').objectStore('kv').getAllKeys(); r.onsuccess = () => ok(r.result || []); r.onerror = () => ok([]); } catch (e) { ok([]); } });
+  for (const k of claves.filter(k => typeof k === 'string' && (k === 'copiaLikesPistas' || /^copiaMeGusta/.test(k) || /^archivo_\d{4}/.test(k)))) {
+    const c = await cacheLeer(k);
+    const l = Array.isArray(c) ? c : c && (c.pistas || c.l || c.items || c.tracks || c.lista);
+    for (const x of l || []) { const p = pistaDeCopia(x); if (p) out.push(p); }
+  }
+  return out;
+}
+/* lo que hay en todas tus playlists, sin prisa; si Spotify frena, para y lo leído queda guardado */
+async function indiceLento(forzar) {
+  if (S.indice && !forzar) return S.indice;
+  const antes = _pasoMin; _pasoMin = Math.max(antes, PASO_LENTO);
+  try { return await indice(true); }
+  finally { _pasoMin = antes; }
+}
+async function cancionesDescartadas(forzar) {
+  const lk = await likesFiables(); if (!lk) return null;
+  const ix = await indiceLento(forzar);
+  progreso('Juntando tu historial');
+  const hist = await musicaHistoria(), viejas = await copiasViejas();
+  const clave = p => fold(p.title || '') + '|' + fold(artPpal(p) || '');
+  const ya = new Set(lk.map(p => p.uri)), vistas = new Set(lk.filter(p => p.title).map(clave));
+  for (const pl of ix.pls) for (const p of pl._pistas || []) { ya.add(p.uri); if (p.title) vistas.add(clave(p)); }
+  for (const u of ix.m.keys()) ya.add(u);
+  const m = new Map();
+  for (const p of hist.concat(viejas)) {
+    if (!p || !p.uri || p.local || !/^spotify:track:/.test(p.uri) || ya.has(p.uri) || _mgSesion.get(p.uri) === true) continue;
+    if (p.title && vistas.has(clave(p))) continue;
+    const v = m.get(p.uri);
+    if (!v) m.set(p.uri, p);
+    else if (!v.title && p.title) m.set(p.uri, Object.assign({}, p, { added: v.added || p.added }));
+    else if (!v.added && p.added) v.added = p.added;
+  }
+  /* sin repetidas por título y artista (la misma canción con otro enlace) */
+  const porNom = new Set(), l = [];
+  for (const p of m.values()) { const k = p.title ? clave(p) : p.uri; if (porNom.has(k)) continue; porNom.add(k); l.push(p); }
+  const t = p => typeof p.added === 'number' ? p.added : Date.parse(p.added) || 0;
+  return l.map(p => p._f && p.artists ? p : Object.assign({}, p, { artists: p.artists || [], title: p.title || '', album: p.album || '', ms: p.ms || 0, _f: fold((p.title || '') + ' ' + (p.artists || []).map(a => a.name).join(' ') + ' ' + (p.album || '')) })).sort((a, b) => t(b) - t(a));
+}
+async function abrirDescartadas(forzar) {
+  const l = await trabajo(() => cancionesDescartadas(forzar), 'Mirando tus playlists (despacio, para que Spotify no frene)');
+  if (l === undefined) { toast('Lo leído hasta ahora queda guardado: vuelve a abrir Descartadas en un rato y seguirá por donde iba.', null, 8000); return; }
+  if (!l) { toast('Primero tengo que leer tus Me gusta enteros en este aparato'); return irATab('likes'); }
+  if (!l.length) { toast('No hay descartadas: todo lo que tuviste está en Me gusta o en alguna playlist'); return; }
+  abrirFuente({ kind: 'lista', id: 'descartadas', name: 'Descartadas', editable: false, herramientas: false,
+    meta: { desc: 'Estuvieron en tus Me gusta y hoy no están ni en Me gusta ni en ninguna playlist tuya. Marca las que quieras y pulsa «Añadir a…».' }, pistas: null }, async () => conK(l));
+}
+/* lo que devuelves a una playlist o a Me gusta deja de ser descartada */
+function descartadasSacar(uris, plId) {
+  if (!uris || !uris.length) return;
+  const su = new Set(uris);
+  if (S.indice && plId) for (const u of uris) { const l = S.indice.m.get(u) || []; if (l.indexOf(plId) < 0) l.push(plId); S.indice.m.set(u, l); }
+  const f = S.fuente;
+  if (f && f.id === 'descartadas' && f.pistas) {
+    f.pistas = f.pistas.filter(p => !su.has(p.uri));
+    S.sel.clear(); S.soloSel = false;
+    if ($('#vlist')) { const h = document.querySelector('.hero .soft.tiny'); if (h) h.textContent = f.pistas.length + ' canciones'; recalcular(); pintarAccion(); }
+  }
 }
 async function pintarQuitadasInicio(vivo) {
   const el = $('#inQuit'); if (!el) return;
