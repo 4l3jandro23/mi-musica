@@ -1825,7 +1825,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-06a';
+const VERSION = '2026-12-06b';
 const CONECTAR = 'mando.html?conectar=mando';
 
 /* ---------------- iconos (trazo, estilo Lucide) ---------------- */
@@ -9772,7 +9772,7 @@ function pistaDeCopia(x) {
   let arts = x.artists || x.artistas || x.artist || x.artista || x.a || [];
   if (!Array.isArray(arts)) arts = String(arts).split(/,\s*/);
   arts = arts.map(a => typeof a === 'object' ? { name: a.name || a.nombre || '' } : { name: String(a) }).filter(a => a.name);
-  return { uri: uri, id: id, tipo: 'track', title: x.title || x.name || x.titulo || x.t || '', artists: arts, album: typeof x.album === 'object' ? (x.album && x.album.name) || '' : (x.album || ''), year: String(x.year || x.anyo || ''), ms: x.ms || 0, added: x.added || x.added_at || x.fecha || x.alta || 0 };
+  return { uri: uri, id: id, tipo: 'track', title: x.title || x.name || x.titulo || x.t || (typeof x.n === 'string' ? x.n : '') || '', artists: arts, album: typeof x.album === 'object' ? (x.album && x.album.name) || '' : (x.album || ''), year: String(x.year || x.anyo || ''), ms: x.ms || 0, added: x.added || x.added_at || x.fecha || x.alta || 0 };
 }
 async function copiasViejas() {
   const out = [], db = await idb(); if (!db) return out;
