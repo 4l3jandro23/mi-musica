@@ -1825,7 +1825,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-06d';
+const VERSION = '2026-12-06e';
 const CONECTAR = 'mando.html?conectar=mando';
 
 /* ---------------- iconos (trazo, estilo Lucide) ---------------- */
@@ -2022,7 +2022,9 @@ async function ritmo() {
      minutos, y aunque no haya aviso, si en los ultimos 30 s ya van muchas
      peticiones se frena solo ANTES de que Spotify castigue. */
   const n = enVentana();
-  const hueco = Math.max(_pasoMin, Date.now() < _lentoHasta ? 1000 : n > UMBRAL_ALTO ? 1100 : n > UMBRAL_MEDIO ? 550 : 200);
+  /* modo lento para todo trabajo largo: las primeras peticiones van rápidas (abrir una playlist no se nota)
+     y, si siguen llegando, se baja a una cada 1,5 s (unas 20 cada 30 s), el ritmo que Spotify aguanta sin frenar */
+  const hueco = Math.max(_pasoMin, Date.now() < _lentoHasta || n > UMBRAL_ALTO ? 2000 : n > RAFAGA ? 1500 : n > RAFAGA / 2 ? 600 : 200);
   const ahora = Date.now(), t = Math.max(ahora, _prox);
   _prox = t + hueco;
   if (t > ahora) await sleep(t - ahora);
@@ -2124,7 +2126,7 @@ const _enfria = {};
 const familia = ruta => { const p = ruta.replace(API, '').split('?')[0].split('/'); return '/' + (p[1] || '') + (p[1] === 'me' && p[2] ? '/' + p[2] : ''); };
 let _pets = [];      // { t, f }: cada peticion a Spotify, para el medidor
 const VENTANA = 30000; // Spotify cuenta por ventanas de 30 segundos
-const UMBRAL_MEDIO = 35, UMBRAL_ALTO = 55;
+const UMBRAL_MEDIO = 35, UMBRAL_ALTO = 55, RAFAGA = 16;
 const enVentana = () => { const d = Date.now() - VENTANA; let n = 0; for (let i = _pets.length - 1; i >= 0 && _pets[i].t > d; i--) n++; return n; };
 async function sp(ruta, o) {
   o = o || {};
@@ -2630,7 +2632,7 @@ function hojaCupo() {
   const nomF = f => ({ '/me': 'tu perfil', '/me/tracks': 'Me gusta', '/me/player': 'reproductor', '/me/library': 'guardar y quitar', '/me/playlists': 'tus playlists', '/me/following': 'seguidos', '/me/top': 'estadísticas', '/me/albums': 'discos guardados', '/playlists': 'playlists', '/artists': 'artistas', '/albums': 'discos', '/search': 'búsqueda' }[f] || f.slice(1));
   const pct = Math.min(100, Math.round(100 * n30 / (UMBRAL_ALTO + 20)));
   const col = { bajo: '#2f8f5e', medio: '#d98c1f', alto: '#c4342e', frenado: '#c4342e' }[c.k];
-  hoja('<h2>Tu cupo de Spotify</h2><p class="soft tiny">Spotify deja a tu app hacer un número limitado de peticiones cada 30 segundos. Si te pasas, frena un rato (a veces horas). La Fonoteca va más despacio solo cuando ve que te acercas.</p>' +
+  hoja('<h2>Tu cupo de Spotify</h2><p class="soft tiny">Spotify deja a tu app hacer un número limitado de peticiones cada 30 segundos. Si te pasas, frena un rato (a veces horas). En los trabajos largos la Fonoteca va sola a una petición cada 1,5 s, el ritmo que Spotify aguanta sin frenar: tardan más, pero no te bloquean.</p>' +
     '<div class="medbar"><i style="width:' + pct + '%;background:' + col + '"></i></div>' +
     '<p style="margin:4px 0 12px"><b>' + (c.k === 'frenado' ? 'Ahora mismo Spotify está frenando' : c.k === 'alto' ? 'Vas muy deprisa: la Fonoteca ya está bajando el ritmo' : c.k === 'medio' ? 'Uso medio: la Fonoteca va algo más despacio' : 'Vas bien') + '</b></p>' +
     '<div class="aviso">' + n30 + ' peticiones en los últimos 30 s · ' + n10 + ' en 10 min · ' + ((_dia && _dia.n) || 0) + ' hoy' +
