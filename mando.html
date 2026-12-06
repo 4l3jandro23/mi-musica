@@ -1825,7 +1825,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-06e';
+const VERSION = '2026-12-06f';
 const CONECTAR = 'mando.html?conectar=mando';
 
 /* ---------------- iconos (trazo, estilo Lucide) ---------------- */
@@ -4889,8 +4889,11 @@ function repasarPlaylist(p) {
     const f = S.fuente;
     if (f && f.id === p.id && f.pistas) {
       clearInterval(t);
-      const ps = f.pistas.filter(x => !x.local);
-      if (!ps.length) toast('Ya está vacía: ¡decidida entera!'); else repasar(f, ps);
+      /* las que ya mandaste a Me gusta siguen en la playlist, pero no vuelven a salir */
+      etqAsegurar().catch(() => {}).then(() => {
+        const ps = f.pistas.filter(x => !x.local && !decidida(x));
+        if (!ps.length) toast('No queda nada por decidir aquí: ¡decidida entera!'); else repasar(f, ps);
+      });
     } else if (++n > 240 || !f || f.id !== p.id) clearInterval(t);
   }, 250);
 }
@@ -7910,13 +7913,14 @@ async function salirRepaso() {
 async function aplicarRepaso() {
   if (!RP || !cambiosRepaso()) return;
   const R = RP, f = R.f, porK = new Map(R.lista.map(p => [p.k, p]));
-  const porPl = new Map(), porSacar = new Map(), fuera = [], olvido = [];
+  const porPl = new Map(), porSacar = new Map(), fuera = [], olvido = [], soloLike = [];
   for (const [k, d] of R.dec) {
     const p = porK.get(k); if (!p) continue;
     for (const id of d.pl) { if (!porPl.has(id)) porPl.set(id, []); porPl.get(id).push(p.uri); }
     for (const id of (d.sacar || [])) { if (!porSacar.has(id)) porSacar.set(id, []); porSacar.get(id).push(p.uri); }
     if (d.fuera) fuera.push(p);
-    else if (d.pl.size && f.kind === 'playlist' && f.editable && (PREFS.temporales || []).indexOf(f.id) >= 0) fuera.push(p);
+    /* en una temporal: lo que va a otra playlist se mueve; lo que solo va a Me gusta se queda también aquí (2026-12-06) y cuenta como decidida */
+    else if (d.pl.size && f.kind === 'playlist' && f.editable && (PREFS.temporales || []).indexOf(f.id) >= 0) { if (d.pl.size === 1 && d.pl.has(ME_GUSTA_DEST.id)) soloLike.push(p.uri); else fuera.push(p); }
     else if (d.olvido && f.kind === 'likes') olvido.push(p);
   }
   const hechos = [];
@@ -7944,6 +7948,7 @@ async function aplicarRepaso() {
     return true;
   }, 'Aplicando el repaso');
   if (!ok) return;
+  if (soloLike.length) { await etqAsegurar(); marcarDecididas(soloLike); }
   if (decididas.length) { marcarDecididas(decididas); hechos.unshift(decididas.length + (decididas.length === 1 ? ' decidida' : ' decididas')); }
   /* las del repaso son copias (otra k): se quitan por uri */
   if (fuera.length || olvido.length) {
