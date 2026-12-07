@@ -1825,7 +1825,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-06f';
+const VERSION = '2026-12-07a';
 const CONECTAR = 'mando.html?conectar=mando';
 
 /* ---------------- iconos (trazo, estilo Lucide) ---------------- */
@@ -4913,23 +4913,37 @@ async function vDecidir(m) {
   m.innerHTML = cab + '<div class="spin"></div>';
   let pls; try { pls = await cargarPlaylists(); } catch (e) { m.innerHTML = cab + '<p class="soft">' + esc(explicarError(e)) + '</p>'; return; }
   if (S.tab !== 'decidir' || S.vista) return;
-  const T = new Set(PREFS.temporales || []), ini = PREFS.temporalesIni || (PREFS.temporalesIni = {});
-  const l = pls.filter(p => esMia(p) && T.has(p.id)).sort((a, b) => (b.total > 0) - (a.total > 0) || a.total - b.total);
+  const ini = PREFS.temporalesIni || (PREFS.temporalesIni = {});
+  /* las temporales de playlists que ya no existen se olvidan (2026-12-07: tenías 12 de las antiguas «Me gusta 01…» y no salía nada) */
+  if (pls.length > 10) {
+    const vivas = new Set(pls.filter(esMia).map(p => p.id)), T0 = PREFS.temporales || [], T1 = T0.filter(id => vivas.has(id));
+    if (T1.length !== T0.length) { PREFS.temporales = T1; for (const id of Object.keys(ini)) if (!vivas.has(id)) delete ini[id]; guardarPrefs(); }
+  }
+  const T = new Set(PREFS.temporales || []);
+  const l = pls.filter(p => esMia(p) && T.has(p.id));
+  /* lo que mandaste solo a Me gusta sigue dentro de la playlist, pero ya está decidido: no cuenta como pendiente */
+  await etqAsegurar().catch(() => {});
+  for (const p of l) { const c = await cacheLeer('pl:' + p.id); p._q = c && c.pistas && c.snap === p.snap ? c.pistas.filter(x => !x.local && !decidida(x)).length : p.total; }
+  if (S.tab !== 'decidir' || S.vista) return;
+  l.sort((a, b) => (b._q > 0) - (a._q > 0) || a._q - b._q);
   let cambio = false;
   for (const p of l) if (ini[p.id] == null || p.total > ini[p.id]) { ini[p.id] = p.total; cambio = true; }
   if (cambio) guardarPrefs();
   if (!l.length) {
-    m.innerHTML = cab + '<div class="card"><p>Aún no has marcado ninguna playlist como temporal.</p><button class="btn pri" id="dcEl">' + ic('check') + 'Elegir mis temporales</button></div>';
-    m.querySelector('#dcEl').onclick = hojaTemporales; return;
+    const arch = pls.find(p => esMia(p) && fold(p.name) === 'archivo');
+    m.innerHTML = cab + '<div class="card"><p>Aún no has marcado ninguna playlist como temporal.</p>' + (arch ? '<p class="soft">Lo lógico es empezar por «Archivo» (' + n$(arch.total) + ' canciones): lo que te guste va a Me gusta y lo que no, fuera (y aparece en Descartadas).</p>' : '') + '<div class="btnrow">' + (arch ? '<button class="btn pri" id="dcArch">' + ic('check') + 'Empezar con «Archivo»</button>' : '') + '<button class="btn' + (arch ? '' : ' pri') + '" id="dcEl">' + ic('ajustes') + 'Elegir mis temporales</button></div></div>';
+    m.querySelector('#dcEl').onclick = hojaTemporales;
+    if (arch) m.querySelector('#dcArch').onclick = () => { PREFS.temporales = [arch.id]; guardarPrefs(); render(); };
+    return;
   }
-  const quedan = l.reduce((a, p) => a + p.total, 0), total = l.reduce((a, p) => a + (ini[p.id] || p.total), 0), hechas = total - quedan;
-  const sig = l.find(p => p.total > 0);
+  const quedan = l.reduce((a, p) => a + p._q, 0), total = l.reduce((a, p) => a + Math.max(ini[p.id] || 0, p._q), 0), hechas = total - quedan;
+  const sig = l.find(p => p._q > 0);
   m.innerHTML = cab + '<div class="card dc-res"><div class="dc-num"><b>' + n$(quedan) + '</b> canciones por decidir' + (hechas ? ' · <span class="mute">' + n$(hechas) + ' ya decididas</span>' : '') + '</div>' +
     '<div class="tr-barra"><i class="me" style="width:' + (total ? Math.round(100 * hechas / total) : 0) + '%"></i></div>' +
     '<div class="btnrow">' + (sig ? '<button class="btn pri" id="dcSig">' + ic('play') + 'Seguir con «' + esc(sig.name) + '»</button>' : '<b>¡Todo decidido!</b>') + '<button class="btn" id="dcEl">' + ic('ajustes') + 'Elegir temporales</button></div></div>' +
     '<div class="dc-grid">' + l.map(p => {
-      const i0 = ini[p.id] || p.total, pc = i0 ? Math.round(100 * (i0 - p.total) / i0) : 100;
-      return '<button class="dc-pl" data-id="' + p.id + '">' + (p.imgG ? '<img src="' + esc(p.imgG) + '" alt="" loading="lazy">' : '<span class="dc-sin">' + ic('nota') + '</span>') + '<b>' + esc(p.name) + '</b><small>' + (p.total ? 'Quedan ' + n$(p.total) + (i0 > p.total ? ' de ' + n$(i0) : '') : '✓ Decidida entera') + '</small><span class="tr-barra"><i class="me" style="width:' + pc + '%"></i></span></button>';
+      const i0 = Math.max(ini[p.id] || 0, p._q), pc = i0 ? Math.round(100 * (i0 - p._q) / i0) : 100;
+      return '<button class="dc-pl" data-id="' + p.id + '">' + (p.imgG ? '<img src="' + esc(p.imgG) + '" alt="" loading="lazy">' : '<span class="dc-sin">' + ic('nota') + '</span>') + '<b>' + esc(p.name) + '</b><small>' + (p._q ? 'Quedan ' + n$(p._q) + (i0 > p._q ? ' de ' + n$(i0) : '') : '✓ Decidida entera') + '</small><span class="tr-barra"><i class="me" style="width:' + pc + '%"></i></span></button>';
     }).join('') + '</div>';
   if (sig) m.querySelector('#dcSig').onclick = () => repasarPlaylist(sig);
   m.querySelector('#dcEl').onclick = hojaTemporales;
@@ -8047,6 +8061,7 @@ function cabFuente(f) {
     (f.meta && f.meta.desc ? '<div class="mute tiny nowrap" style="margin-top:2px">' + esc(f.meta.desc.replace(/<[^>]+>/g, '')) + '</div>' : '') +
     '<div class="btnrow">' +
     (f.kind === 'playlist' || f.kind === 'album' ? '<button class="btn pri bplay" id="bPlay" aria-label="Reproducir">' + ic('play') + '</button>' : '') +
+    (f.actualizar ? '<button class="btn" id="bAct">' + ic('deshacer') + 'Actualizar</button>' : '') +
     (f.herramientas !== false ? '<button class="btn" id="bHerr">' + (f.kind === 'playlist' && f.editable ? ic('lapiz') + 'Editar' : ic('mas') + 'Opciones') + '</button>' : '') +
     '</div></div></div></div>';
 }
@@ -8054,6 +8069,7 @@ function enganchaCab(m, f) {
   $('#bAtras').onclick = atras;
   const bp = $('#bPlay'); if (bp) bp.onclick = () => reproducir({ context_uri: f.uri });
   const bh = $('#bHerr'); if (bh) bh.onclick = () => hojaFuente(f);
+  const ba = $('#bAct'); if (ba && f.actualizar) ba.onclick = f.actualizar;
 }
 
 /* "Canción 2" antes que "Canción 10", y sin distinguir tildes ni mayúsculas */
@@ -9820,21 +9836,67 @@ async function cancionesDescartadas(forzar) {
   /* sin repetidas por título y artista (la misma canción con otro enlace) */
   const porNom = new Set(), l = [];
   for (const p of m.values()) { const k = p.title ? clave(p) : p.uri; if (porNom.has(k)) continue; porNom.add(k); l.push(p); }
-  const t = p => typeof p.added === 'number' ? p.added : Date.parse(p.added) || 0;
-  return l.map(p => p._f && p.artists ? p : Object.assign({}, p, { artists: p.artists || [], title: p.title || '', album: p.album || '', ms: p.ms || 0, _f: fold((p.title || '') + ' ' + (p.artists || []).map(a => a.name).join(' ') + ' ' + (p.album || '')) })).sort((a, b) => t(b) - t(a));
+  return l.map(conF).sort((a, b) => tAdded(b) - tAdded(a));
+}
+const tAdded = p => typeof p.added === 'number' ? p.added : Date.parse(p.added) || 0;
+const conF = p => p._f && p.artists ? p : Object.assign({}, p, { artists: p.artists || [], title: p.title || '', album: p.album || '', ms: p.ms || 0, _f: fold((p.title || '') + ' ' + (p.artists || []).map(a => a.name).join(' ') + ' ' + (p.album || '')) });
+/* La lista se guarda (en el aparato y en descartadas.json del repo), así se abre al momento
+   en cualquier aparato sin volver a leer todas las playlists. «Actualizar» la recalcula despacio.
+   Cada fila: la del historial + cuándo se vio descartada por primera vez. */
+const K_DESC = 'descartadasGuardadas';
+async function descartadasGuardadas() {
+  const c = await cacheLeer(K_DESC); if (c && c.l) return c;
+  try { const r = await fetch('descartadas.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.l)) { await cachePoner(K_DESC, j); return j; } } } catch (e) {}
+  return null;
+}
+async function descartadasGuardar(l) {
+  const prev = await descartadasGuardadas(), antes = new Map(((prev && prev.l) || []).map(x => [x[0], x])), ahora = Date.now();
+  const c = { at: ahora, l: l.map(p => { const v = antes.get(p.uri); return histFila(p).concat([(v && v[6]) || ahora]); }) };
+  await cachePoner(K_DESC, c);
+  descartadasSubir().catch(e => apuntarFallo(e, 'descartadas (GitHub)'));
+  return c;
+}
+let _tDesc = 0;
+function descartadasSubirLuego() { clearTimeout(_tDesc); _tDesc = setTimeout(() => descartadasSubir().catch(e => apuntarFallo(e, 'descartadas (GitHub)')), 20000); }
+async function descartadasSubir() {
+  if (typeof ghCfg !== 'function' || !ghCfg()) return;
+  const c = await cacheLeer(K_DESC); if (!c || !c.l) return;
+  for (let i = 0; i < 3; i++) {
+    const r = await ghLeer('descartadas.json');
+    if (r.datos && JSON.stringify(r.datos) === JSON.stringify(c)) return;
+    const res = await ghFetch(r.api, { method: 'PUT', body: JSON.stringify({ message: 'descartadas: ' + c.l.length, content: b64enc(JSON.stringify(c)), branch: 'main', sha: r.sha || undefined }) });
+    if (res.status === 409 || res.status === 422) continue;
+    if (!res.ok) throw new Error('GitHub respondió ' + res.status);
+    return;
+  }
 }
 async function abrirDescartadas(forzar) {
+  if (!forzar) {
+    const g = await descartadasGuardadas();
+    if (g && g.l && g.l.length) {
+      const fuera = new Set(((await likesGuardados()) || []).map(p => p.uri));
+      if (S.indice) for (const u of S.indice.m.keys()) fuera.add(u);
+      const l = g.l.map(x => Object.assign(histDeFila(x), { _desde: x[6] || 0 })).filter(p => !fuera.has(p.uri) && _mgSesion.get(p.uri) !== true).map(conF).sort((a, b) => tAdded(b) - tAdded(a));
+      if (l.length) return verDescartadas(l, g.at);
+    }
+  }
   const l = await trabajo(() => cancionesDescartadas(forzar), 'Mirando tus playlists (despacio, para que Spotify no frene)');
   if (l === undefined) { toast('Lo leído hasta ahora queda guardado: vuelve a abrir Descartadas en un rato y seguirá por donde iba.', null, 8000); return; }
   if (!l) { toast('Primero tengo que leer tus Me gusta enteros en este aparato'); return irATab('likes'); }
+  await descartadasGuardar(l);
   if (!l.length) { toast('No hay descartadas: todo lo que tuviste está en Me gusta o en alguna playlist'); return; }
-  abrirFuente({ kind: 'lista', id: 'descartadas', name: 'Descartadas', editable: false, herramientas: false,
-    meta: { desc: 'Estuvieron en tus Me gusta y hoy no están ni en Me gusta ni en ninguna playlist tuya. Marca las que quieras y pulsa «Añadir a…».' }, pistas: null }, async () => conK(l));
+  verDescartadas(l, Date.now());
+}
+function verDescartadas(l, at) {
+  if (S.vista && S.fuente && S.fuente.id === 'descartadas') atras();
+  abrirFuente({ kind: 'lista', id: 'descartadas', name: 'Descartadas', editable: false, herramientas: false, actualizar: () => abrirDescartadas(true),
+    meta: { desc: 'Estuvieron en tus Me gusta y hoy no están ni en Me gusta ni en ninguna playlist tuya. Comprobado el ' + new Date(at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '. Marca las que quieras y pulsa «Añadir a…».' }, pistas: null }, async () => conK(l));
 }
 /* lo que devuelves a una playlist o a Me gusta deja de ser descartada */
 function descartadasSacar(uris, plId) {
   if (!uris || !uris.length) return;
   const su = new Set(uris);
+  cacheLeer(K_DESC).then(c => { if (!c || !c.l) return; const n = c.l.length; c.l = c.l.filter(x => !su.has(x[0])); if (c.l.length !== n) { cachePoner(K_DESC, c); descartadasSubirLuego(); } }).catch(() => {});
   if (S.indice && plId) for (const u of uris) { const l = S.indice.m.get(u) || []; if (l.indexOf(plId) < 0) l.push(plId); S.indice.m.set(u, l); }
   const f = S.fuente;
   if (f && f.id === 'descartadas' && f.pistas) {
