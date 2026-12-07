@@ -1825,7 +1825,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-07b';
+const VERSION = '2026-12-07c';
 let _plvHecho = false;
 for (const t of [8000, 25000, 60000]) setTimeout(() => { if (!_plvHecho && S.me) { _plvHecho = true; plVistasDesdeCopias().catch(() => {}); } }, t);
 const CONECTAR = 'mando.html?conectar=mando';
@@ -2885,6 +2885,7 @@ function aplicarCfg() {
 const TABS = [
   { id: 'inicio', txt: 'Inicio', ic: 'casa' },
   { id: 'decidir', txt: 'Por decidir', ic: 'check' },
+  { id: 'descartadas', txt: 'Descartadas', ic: 'papelera' },
   { id: 'likes', txt: 'Me gusta', ic: 'corazon' },
   { id: 'playlists', txt: 'Playlists', ic: 'lista' },
   { id: 'historia', txt: 'Tu historia', ic: 'reloj' },
@@ -2900,7 +2901,8 @@ const TABS = [
   { id: 'cambios', txt: 'Cambios', ic: 'deshacer', mas: true }
 ];
 /* En el movil: cuatro pestañas principales abajo y «Más» con el resto */
-const PRINCIPALES = ['inicio', 'decidir', 'likes', 'playlists'];
+/* 2026-12-07: un camino claro. Por decidir (cribar) → Descartadas (lo que quitas de Spotify) → Me gusta */
+const PRINCIPALES = ['inicio', 'decidir', 'descartadas', 'likes'];
 const SUB_TAB = { rescate: 'recupera, una a una, lo que quitaste de Me gusta', tiempo: 'tus canciones de cada año y lo que pasaba entonces', historia: 'lo que te ha gustado, año a año', historias: 'los géneros y su historia', portadas: 'la imagen de cada playlist', artistas: 'los que sigues en Spotify', falta: 'las canciones clave de tus historias que aún no tienes',
   buscar: 'canciones, discos y artistas', discos: 'los que guardas en Spotify', escuchas: 'lo que más escuchas', cambios: 'deshacer lo que has hecho' };
 function pintarTabs() {
@@ -2966,7 +2968,7 @@ function render() {
   document.body.classList.toggle('en-rescate', S.tab === 'rescate' && !S.vista);
   if (!conectado()) { m.innerHTML = htmlSinConexion(); pintarAccion(); return; }
   if (S.vista) return S.vista.pintar(m);
-  const f = { playlists: vPlaylists, inicio: vInicio, casas: vCasas, likes: vLikes, misdiscos: vMisDiscos, discos: vDiscos, artistas: vArtistas, falta: vFalta, tiempo: vTiempo, rescate: vRescate, mis: vMis, buscar: vBuscar, escuchas: vEscuchas, historia: vHistoria, portadas: vPortadas, decidir: vDecidir, cambios: vCambios }[S.tab];
+  const f = { playlists: vPlaylists, inicio: vInicio, casas: vCasas, likes: vLikes, misdiscos: vMisDiscos, discos: vDiscos, artistas: vArtistas, falta: vFalta, tiempo: vTiempo, rescate: vRescate, mis: vMis, buscar: vBuscar, escuchas: vEscuchas, historia: vHistoria, portadas: vPortadas, decidir: vDecidir, descartadas: vDescartadas, cambios: vCambios }[S.tab];
   f(m);
 }
 function htmlSinConexion() {
@@ -9931,6 +9933,17 @@ async function abrirDescartadas(forzar) {
   await descartadasGuardar(l);
   if (!l.length) { toast('No hay descartadas: todo lo que tuviste está en Me gusta o en alguna playlist'); return; }
   verDescartadas(l, Date.now());
+}
+async function vDescartadas(m) {
+  const cab = '<h1>Descartadas</h1><p class="soft">Lo que quitas de Spotify (de Me gusta y de todas tus playlists) se guarda aquí para siempre. Desde aquí puedes devolver cualquier canción a una playlist o a Me gusta.</p>';
+  m.innerHTML = cab + '<div class="spin"></div>';
+  const g = await descartadasGuardadas();
+  if (S.tab !== 'descartadas' || S.vista) return;
+  const n = g && g.l ? g.l.length : 0;
+  m.innerHTML = cab + '<div class="card"><p>' + (n ? '<b>' + n$(n) + '</b> canciones guardadas · comprobado el ' + new Date(g.at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Aún no se ha mirado qué has quitado. La primera vez tarda un par de minutos: lee tus playlists despacio para que Spotify no frene.') + '</p>' +
+    '<div class="btnrow">' + (n ? '<button class="btn pri" id="dsVer">' + ic('papelera') + 'Ver las descartadas</button>' : '') + '<button class="btn' + (n ? '' : ' pri') + '" id="dsAct">' + ic('deshacer') + (n ? 'Actualizar' : 'Mirar ahora') + '</button></div></div>';
+  const v = m.querySelector('#dsVer'); if (v) v.onclick = () => abrirDescartadas();
+  m.querySelector('#dsAct').onclick = () => abrirDescartadas(true);
 }
 function verDescartadas(l, at) {
   if (S.vista && S.fuente && S.fuente.id === 'descartadas') atras();
