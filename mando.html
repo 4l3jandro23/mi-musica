@@ -1825,7 +1825,9 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-07a';
+const VERSION = '2026-12-07b';
+let _plvHecho = false;
+for (const t of [8000, 25000, 60000]) setTimeout(() => { if (!_plvHecho && S.me) { _plvHecho = true; plVistasDesdeCopias().catch(() => {}); } }, t);
 const CONECTAR = 'mando.html?conectar=mando';
 
 /* ---------------- iconos (trazo, estilo Lucide) ---------------- */
@@ -2326,6 +2328,8 @@ async function cacheLeer(k) {
 }
 async function cachePoner(k, v) {
   if (k === 'likes' && v && Array.isArray(v.pistas) && v.pistas.length) historialAnotar(v.pistas);
+  /* lo que hubo en una playlist queda apuntado antes de pisar la copia: si luego la quitas, sale en Descartadas */
+  if (/^pl:/.test(k) && v && Array.isArray(v.pistas)) { const viejo = await cacheLeer(k); if (viejo && viejo.pistas) plVistasAnotar(viejo.pistas); plVistasAnotar(v.pistas); }
   const db = await idb(); if (!db) return;
   return new Promise(ok => { try { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(); t.onerror = () => ok(); } catch (e) { ok(); } });
 }
@@ -9815,11 +9819,52 @@ async function indiceLento(forzar) {
   try { return await indice(true); }
   finally { _pasoMin = antes; }
 }
+/* ---- Historial de playlists: todo lo que alguna vez estuvo en una playlist tuya (2026-12-07).
+   El de Me gusta no basta: ~500 canciones de tus playlists nunca pasaron por Me gusta y, si las
+   quitabas, desaparecían sin dejar rastro. Se guarda en el aparato y en playlists-historial.json. */
+const K_PLV = 'plVistas';
+let _plvPend = [], _plvT = 0;
+function plVistasAnotar(ps) {
+  for (const p of ps || []) if (p && p.uri && !p.local && /^spotify:track:/.test(p.uri)) _plvPend.push(p);
+  clearTimeout(_plvT); _plvT = setTimeout(() => plVistasGuardar().catch(() => {}), 1500);
+}
+async function plVistasGuardar() {
+  clearTimeout(_plvT);
+  const nuevas = _plvPend; _plvPend = [];
+  if (!nuevas.length) return;
+  const c = (await cacheLeer(K_PLV)) || { at: 0, l: [] }, ya = new Set(c.l.map(x => x[0])); let n = 0;
+  for (const p of nuevas) if (!ya.has(p.uri)) { ya.add(p.uri); c.l.push(histFila(p)); n++; }
+  if (!n) return;
+  c.at = Date.now();
+  const db = await idb(); if (db) await new Promise(ok => { try { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(c, K_PLV); t.oncomplete = ok; t.onerror = ok; } catch (e) { ok(); } });
+  plVistasSubir(c).catch(e => apuntarFallo(e, 'historial de playlists (GitHub)'));
+}
+async function plVistasSubir(c) {
+  if (typeof ghCfg !== 'function' || !ghCfg() || Date.now() - (+leer('fonoteca_plv_gh', 0)) < 6 * 3600e3) return;
+  const r = await ghLeer('playlists-historial.json');
+  const l = c.l.slice(), ya = new Set(l.map(x => x[0]));
+  for (const x of (r.datos && r.datos.l) || []) if (x && x[0] && !ya.has(x[0])) { ya.add(x[0]); l.push(x); }
+  const res = await ghFetch(r.api, { method: 'PUT', body: JSON.stringify({ message: 'historial de playlists: ' + l.length, content: b64enc(JSON.stringify({ at: c.at, l })), branch: 'main', sha: r.sha || undefined }) });
+  if (res.ok) escribir('fonoteca_plv_gh', Date.now());
+}
+/* lo que ya hay guardado de tus playlists en este aparato pasa al historial (sin pedir nada a Spotify) */
+async function plVistasDesdeCopias() {
+  const pls = S.playlists || ((await cacheLeer('pls')) || {}).lista || [];
+  for (const p of pls) if (p && p.owner && esMia(p)) { const c = await cacheLeer('pl:' + p.id); if (c && c.pistas) plVistasAnotar(c.pistas); }
+  await plVistasGuardar();
+}
+async function plVistasTodas() {
+  const c = await cacheLeer(K_PLV); let l = (c && c.l) || [];
+  try { const r = await fetch('playlists-historial.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.l)) l = l.concat(j.l); } } catch (e) {}
+  return l.map(histDeFila);
+}
 async function cancionesDescartadas(forzar) {
   const lk = await likesFiables(); if (!lk) return null;
+  await plVistasDesdeCopias();
   const ix = await indiceLento(forzar);
+  await plVistasGuardar();
   progreso('Juntando tu historial');
-  const hist = await musicaHistoria(), viejas = await copiasViejas();
+  const hist = await musicaHistoria(), viejas = (await copiasViejas()).concat(await plVistasTodas());
   const clave = p => fold(p.title || '') + '|' + fold(artPpal(p) || '');
   const ya = new Set(lk.map(p => p.uri)), vistas = new Set(lk.filter(p => p.title).map(clave));
   for (const pl of ix.pls) for (const p of pl._pistas || []) { ya.add(p.uri); if (p.title) vistas.add(clave(p)); }
