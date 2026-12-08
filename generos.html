@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#14100d" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f2e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <link sizes="180x180" rel="apple-touch-icon" href="icon-180.png?v=20261111">
 <link rel="icon" href="favicon-32.png?v=20261111" sizes="32x32">
 <title>Géneros · Fonoteca</title>
@@ -17,154 +17,207 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600..800&family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
 <style>
-  /* Hermana de la Fonoteca (mando.html): mismos colores y letras.
-     Todo va dentro de la página, sin Spotify ni red: carga al momento. */
+  /* Géneros · hermana de la Fonoteca (mismos colores, letra del sistema).
+     Lo memorable: cada género tiene su funda de disco, con el vinilo asomando.
+     El color sale de la familia del género; todo lo demás, sobrio. */
   :root {
-    color-scheme: light;
-    --bg:#f7f2e9; --surface:#fffdf8; --surface-2:#efe8db;
-    --line:rgba(26,20,14,0.11); --line-firm:rgba(26,20,14,0.20);
-    --fg:#1a140e; --fg-soft:#5d5346; --fg-mute:#726858;
-    --amber:#a3690f; --amber-soft:#f0e0c2; --on-amber:#fffdf8;
-    --jade:#14795c; --jade-soft:#d5e9e0; --rust:#b03f30; --rust-soft:#f6dcd6;
-    --shadow-sm:0 1px 2px rgba(26,20,14,0.05),0 3px 8px rgba(26,20,14,0.05);
-    --ease:cubic-bezier(0.23,1,0.32,1);
-    --tit:"Archivo", system-ui, sans-serif;
-    --txt:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+    --bg: #0a0a0c; --surface: rgba(255,255,255,.07); --surface-2: rgba(255,255,255,.12);
+    --line: rgba(255,255,255,.09); --line-firm: rgba(255,255,255,.2);
+    --fg: #fff; --fg-soft: rgba(235,235,245,.8); --fg-mute: rgba(235,235,245,.6);
+    --acc: #ff375f; --acc-soft: rgba(255,55,95,.18); --on-acc: #fff;
+    --glass: rgba(20,20,24,.72);
+    --c1: #ff375f; --c2: #6d4aff;
+    --disp: "Unbounded", "Archivo", system-ui, sans-serif;
+    --txt: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+    --ease: cubic-bezier(.2,.9,.3,1);
+    --r: 20px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme="light"])) {
-      color-scheme: dark;
-      --bg:#14100d; --surface:#1e1915; --surface-2:#2a231d;
-      --line:rgba(247,242,233,0.10); --line-firm:rgba(247,242,233,0.20);
-      --fg:#f5efe4; --fg-soft:#b8ab99; --fg-mute:#948877;
-      --amber:#e0a03a; --amber-soft:#3a2c15; --on-amber:#1a140e;
-      --jade:#46b491; --jade-soft:#14312a; --rust:#e0705e; --rust-soft:#3a1d18;
-      --shadow-sm:0 1px 2px rgba(0,0,0,0.34),0 3px 10px rgba(0,0,0,0.26);
+  @media (prefers-color-scheme: light) {
+    :root:where(:not([data-theme="dark"])) {
+      color-scheme: light;
+      --bg: #f2f2f7; --surface: rgba(255,255,255,.82); --surface-2: rgba(120,120,128,.14);
+      --line: rgba(60,60,67,.12); --line-firm: rgba(60,60,67,.26);
+      --fg: #000; --fg-soft: rgba(60,60,67,.88); --fg-mute: rgba(60,60,67,.66);
+      --acc: #d3123f; --acc-soft: rgba(211,18,63,.12); --glass: rgba(242,242,247,.8);
     }
   }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --bg:#14100d; --surface:#1e1915; --surface-2:#2a231d;
-    --line:rgba(247,242,233,0.10); --line-firm:rgba(247,242,233,0.20);
-    --fg:#f5efe4; --fg-soft:#b8ab99; --fg-mute:#948877;
-    --amber:#e0a03a; --amber-soft:#3a2c15; --on-amber:#1a140e;
-    --jade:#46b491; --jade-soft:#14312a; --rust:#e0705e; --rust-soft:#3a1d18;
-    --shadow-sm:0 1px 2px rgba(0,0,0,0.34),0 3px 10px rgba(0,0,0,0.26);
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f2f2f7; --surface: rgba(255,255,255,.82); --surface-2: rgba(120,120,128,.14);
+    --line: rgba(60,60,67,.12); --line-firm: rgba(60,60,67,.26);
+    --fg: #000; --fg-soft: rgba(60,60,67,.88); --fg-mute: rgba(60,60,67,.66);
+    --acc: #d3123f; --acc-soft: rgba(211,18,63,.12); --glass: rgba(242,242,247,.8);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--txt); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--txt); letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  a { color: inherit; }
+  a { color: inherit; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 8px; }
 
-  .top { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: calc(env(safe-area-inset-top) + 8px) 14px 8px; border-bottom: 1px solid var(--line); }
-  .fila { display: flex; align-items: center; gap: 10px; max-width: 900px; margin: 0 auto; }
-  .volver { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: var(--fg-soft); font-weight: 600; font-size: 14px; padding: 6px 8px 6px 2px; }
-  .volver svg { width: 18px; height: 18px; }
-  h1 { font: 800 24px/1.1 var(--tit); font-stretch: 112%; letter-spacing: -0.01em; margin: 0; flex: 1; }
-  h1 small { font: 600 13px var(--txt); color: var(--fg-mute); letter-spacing: 0; margin-left: 6px; }
-  .dado { border: 1px solid var(--line-firm); background: var(--surface); border-radius: 99px; padding: 7px 12px; font-weight: 600; font-size: 13.5px; display: inline-flex; gap: 6px; align-items: center; }
-  .dado:active { transform: scale(0.96); }
-  .busca { position: relative; max-width: 900px; margin: 8px auto 0; }
-  .busca input { width: 100%; border: 1px solid var(--line-firm); background: var(--surface); border-radius: 12px; padding: 10px 36px 10px 38px; font-size: 16px; outline: none; }
-  .busca input:focus { border-color: var(--amber); }
-  .busca svg { position: absolute; left: 11px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--fg-mute); }
-  .busca .borrar { position: absolute; right: 4px; top: 50%; translate: 0 -50%; border: 0; background: none; width: 32px; height: 32px; color: var(--fg-mute); font-size: 20px; line-height: 1; }
-  .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 900px; margin: 8px auto 0; padding-bottom: 2px; }
+  /* el resplandor de fondo: toma los colores de la familia en la ficha */
+  #brillo { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  #brillo i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; filter: blur(90px); opacity: .0; transition: opacity .8s ease, background .8s ease; }
+  #brillo i:first-child { top: -45vmax; left: -30vmax; background: var(--c1); }
+  #brillo i:last-child { top: -30vmax; right: -50vmax; background: var(--c2); }
+  body.en-ficha #brillo i { opacity: .38; }
+  :root[data-theme="light"] body.en-ficha #brillo i { opacity: .22; }
+  @media (prefers-color-scheme: light) { :root:where(:not([data-theme="dark"])) body.en-ficha #brillo i { opacity: .22; } }
+
+  /* ---------- cabecera de la lista ---------- */
+  .top { position: sticky; top: 0; z-index: 5; background: var(--glass); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); padding: calc(env(safe-area-inset-top) + 8px) 16px 10px; border-bottom: .5px solid var(--line); }
+  .fila { display: flex; align-items: center; gap: 10px; max-width: 760px; margin: 0 auto; }
+  .volver { display: inline-flex; align-items: center; gap: 2px; text-decoration: none; color: var(--acc); font-weight: 500; font-size: 16px; padding: 6px 6px 6px 0; border: 0; background: none; }
+  .volver svg { width: 22px; height: 22px; }
+  .top h1 { font: 800 22px/1 var(--disp); letter-spacing: -0.02em; margin: 0; flex: 1; text-align: center; }
+  .top h1 small { display: block; font: 500 12px var(--txt); color: var(--fg-mute); letter-spacing: 0; margin-top: 4px; }
+  .dado { border: 0; background: var(--surface-2); border-radius: 99px; padding: 7px 12px; font-weight: 600; font-size: 14px; white-space: nowrap; flex: none; }
+  .dado:active { transform: scale(.95); }
+  .busca { position: relative; max-width: 760px; margin: 10px auto 0; }
+  .busca input { width: 100%; border: 0; background: var(--surface-2); border-radius: 12px; padding: 10px 36px; font-size: 17px; outline: none; }
+  .busca input::placeholder { color: var(--fg-mute); }
+  .busca svg { position: absolute; left: 10px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--fg-mute); }
+  .busca .borrar { position: absolute; right: 4px; top: 50%; translate: 0 -50%; border: 0; background: none; width: 32px; height: 32px; color: var(--fg-mute); font-size: 22px; line-height: 1; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 760px; margin: 10px auto 0; }
   .chips::-webkit-scrollbar { display: none; }
-  .chip { flex: none; border: 1px solid var(--line-firm); background: var(--surface); border-radius: 99px; padding: 6px 12px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
-  .chip i { font-style: normal; color: var(--fg-mute); font-weight: 500; margin-left: 4px; }
-  .chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-  .chip.on i { color: inherit; opacity: 0.7; }
-  .chips.peq .chip { padding: 5px 10px; font-size: 12.5px; }
+  .chip { flex: none; border: 0; background: var(--surface-2); border-radius: 99px; padding: 7px 13px; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--fg); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .chip i { font-style: normal; color: var(--fg-mute); font-weight: 500; }
+  .chip.on { background: var(--fg); color: var(--bg); }
+  .chip.on i { color: inherit; opacity: .6; }
+  .chip .pt { width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--a), var(--b)); }
+  .chips.peq .chip { padding: 5px 11px; font-size: 13px; }
+  .chips .sep { flex: none; align-self: center; font-size: 12px; color: var(--fg-mute); padding: 0 2px 0 8px; }
 
-  main { max-width: 900px; margin: 0 auto; padding: 6px 14px calc(env(safe-area-inset-bottom) + 40px); }
-  .fam { font: 800 13px var(--tit); font-stretch: 120%; text-transform: uppercase; letter-spacing: 0.06em; color: var(--amber); margin: 22px 2px 8px; }
+  /* ---------- lista ---------- */
+  main { max-width: 760px; margin: 0 auto; padding: 4px 16px calc(env(safe-area-inset-bottom) + 48px); }
+  .bloque { font: 800 24px/1.15 var(--disp); letter-spacing: -0.02em; margin: 44px 2px 0; }
+  .fam { display: flex; align-items: center; gap: 10px; font: 700 18px/1.2 var(--disp); letter-spacing: -0.015em; margin: 28px 2px 12px; }
+  .fam .pt { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--a), var(--b)); }
+  .fam small { font: 500 13px var(--txt); color: var(--fg-mute); letter-spacing: 0; }
   .lista { display: grid; gap: 8px; }
   @media (min-width: 700px) { .lista { grid-template-columns: 1fr 1fr; } }
-  .g { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 13px 11px; box-shadow: var(--shadow-sm); content-visibility: auto; contain-intrinsic-size: auto 150px; scroll-margin-top: 190px; }
-  .g.brilla { outline: 2px solid var(--amber); animation: late 1.2s var(--ease); }
-  @keyframes late { 0%, 40% { transform: scale(1.02); } }
-  .g-cab { display: flex; align-items: flex-start; gap: 10px; }
-  .g h2 { font: 750 17px/1.2 var(--tit); font-stretch: 105%; margin: 1px 0 0; flex: 1; }
-  .nota { flex: none; min-width: 34px; text-align: center; font: 800 14px/1 var(--tit); padding: 6px 7px; border-radius: 9px; background: var(--surface-2); color: var(--fg-soft); }
-  .nota.alta { background: var(--amber-soft); color: var(--amber); }
-  .nota.top { background: var(--amber); color: var(--on-amber); }
-  .g p { margin: 6px 0 0; color: var(--fg-soft); font-size: 14px; }
-  .g .art { margin-top: 6px; font-size: 13.5px; color: var(--fg); }
-  .g .art b { font-weight: 600; color: var(--fg-mute); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 4px; }
-  .acc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
-  .sp { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 650; font-size: 13px; padding: 6px 11px; border-radius: 99px; background: var(--jade-soft); color: var(--jade); }
-  .sp svg { width: 15px; height: 15px; }
-  .mas { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
-  .mas summary { list-style: none; cursor: pointer; font-weight: 650; font-size: 13px; color: var(--amber); display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; -webkit-tap-highlight-color: transparent; }
-  .mas summary::-webkit-details-marker { display: none; }
-  .mas summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; translate: 0 -2px; transition: rotate .2s var(--ease); }
-  .mas[open] summary::after { rotate: 225deg; translate: 0 2px; }
-  .mas[open] summary .abre { display: none; } .mas:not([open]) summary .cierra { display: none; }
-  .mas h3 { font: 700 11.5px var(--txt); text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-mute); margin: 10px 0 3px; }
-  .mas p { margin: 0; color: var(--fg); font-size: 14px; }
-  .mas .dato { background: var(--amber-soft); border-radius: 10px; padding: 8px 10px; margin-top: 10px; font-size: 13.5px; }
-  .canc { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
-  .canc li { display: flex; gap: 10px; align-items: flex-start; }
-  .canc .c-n { flex: none; width: 22px; text-align: right; font: 700 12px var(--txt); color: var(--fg-mute); padding-top: 9px; }
-  .canc .c-sp { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--jade-soft); color: var(--jade); text-decoration: none; }
-  .canc .c-sp svg { width: 16px; height: 16px; }
-  .canc .c-tx { flex: 1; min-width: 0; }
-  .canc .c-t { font-weight: 650; font-size: 14.5px; line-height: 1.3; }
-  .canc .c-a { color: var(--fg-soft); font-size: 13px; }
-  .canc .c-w { margin: 3px 0 0; font-size: 13.5px; color: var(--fg); }
-  .canc .c-x { margin: 3px 0 0; font-size: 12.5px; color: var(--fg-mute); }
-  .tipo { display: inline-block; font: 700 10.5px var(--txt); text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 6px; border-radius: 6px; margin-left: 4px; vertical-align: 1px; background: var(--surface-2); color: var(--fg-soft); }
-  .tipo.himno { background: var(--amber); color: var(--on-amber); }
-  .tipo.clasico { background: var(--amber-soft); color: var(--amber); }
-  .tipo.joya { background: var(--jade-soft); color: var(--jade); }
-  .c-nota { font: 800 11px var(--tit); color: var(--fg-mute); margin-left: 4px; }
-  .g { cursor: pointer; transition: transform .15s var(--ease); }
-  .g:active { transform: scale(0.985); }
-  .g .ver { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 600; color: var(--fg-mute); }
-  .g .ver svg { width: 15px; height: 15px; }
-  .g .aviso { color: var(--amber); font-size: 12.5px; font-weight: 600; }
+  .g { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border-radius: var(--r); padding: 12px; cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 104px; transition: transform .18s var(--ease); }
+  .g:active { transform: scale(.98); }
+  .g-tx { flex: 1; min-width: 0; }
+  .g-cab { display: flex; align-items: baseline; gap: 8px; }
+  .g h2 { font: 700 16.5px/1.25 var(--txt); letter-spacing: -0.015em; margin: 0; flex: 1; }
+  .g p { margin: 3px 0 0; color: var(--fg-soft); font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .g .aviso { margin-top: 4px; color: var(--acc); font-size: 12.5px; font-weight: 600; }
+  .nota { flex: none; font: 800 14px/1 var(--disp); color: var(--fg-mute); }
+  .nota.alta { color: var(--fg); }
+  .nota.top { color: var(--acc); }
+  .vacio { text-align: center; color: var(--fg-mute); padding: 48px 10px; }
+  mark { background: var(--acc-soft); color: inherit; border-radius: 3px; }
+
+  /* la funda: portada generada con los colores de la familia */
+  .funda { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; color: #fff; background: var(--a); isolation: isolate; }
+  .funda::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+  .funda::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0,0,0,.42), rgba(0,0,0,0) 55%); }
+  .funda.p0::before { background: repeating-radial-gradient(circle at 78% 22%, var(--b) 0 7%, transparent 7% 14%); opacity: .9; }
+  .funda.p1::before { background: repeating-linear-gradient(-35deg, var(--b) 0 9%, transparent 9% 18%); opacity: .85; }
+  .funda.p2::before { background: radial-gradient(circle at 70% 30%, var(--b) 0 34%, transparent 34.5%), radial-gradient(circle at 20% 85%, rgba(255,255,255,.18) 0 18%, transparent 18.5%); }
+  .funda.p3::before { background: radial-gradient(circle, var(--b) 22%, transparent 24%) 0 0 / 16.6% 16.6%; opacity: .9; }
+  .funda.p4::before { background: linear-gradient(160deg, var(--b) 0 42%, transparent 42%), linear-gradient(20deg, transparent 0 70%, rgba(255,255,255,.16) 70%); }
+  .funda .ini { position: absolute; left: 8%; bottom: 8%; font: 800 22px/1 var(--disp); letter-spacing: -0.03em; }
+  .g .funda { flex: none; width: 60px; border-radius: 6px; }
+  .g .funda .ini { font-size: 17px; }
+
+  /* ---------- ficha ---------- */
   body.en-ficha .top { display: none; }
-  .pg { padding-bottom: 20px; }
-  .pg-bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: calc(env(safe-area-inset-top) + 8px) 0 6px; margin: 0 -14px; padding-left: 14px; border-bottom: 1px solid var(--line); }
-  .pg-bar .volver { border: 0; background: none; font: inherit; font-weight: 600; font-size: 15px; color: var(--fg-soft); }
-  .pg-cab { padding: 18px 2px 6px; }
-  .pg-fam { display: inline-block; font: 700 12px var(--txt); text-transform: uppercase; letter-spacing: 0.06em; color: var(--amber); text-decoration: none; margin-bottom: 6px; }
-  .pg-tit { display: flex; align-items: flex-start; gap: 12px; }
-  .pg-tit h1 { font: 850 32px/1.05 var(--tit); font-stretch: 112%; letter-spacing: -0.015em; margin: 0; flex: 1; }
-  .nota.big { font-size: 22px; padding: 9px 10px; border-radius: 12px; min-width: 52px; }
-  .nota.big small { font-size: 11px; opacity: .7; margin-left: 1px; }
-  .pg-lead { font-size: 17px; line-height: 1.45; color: var(--fg); margin: 12px 0 14px; }
-  .sp.grande { font-size: 14.5px; padding: 9px 15px; }
-  .pg-sec { margin-top: 22px; }
-  .pg-sec h3 { font: 800 12px var(--txt); text-transform: uppercase; letter-spacing: 0.07em; color: var(--fg-mute); margin: 0 0 8px; }
-  .pg-sec p { margin: 0 0 6px; font-size: 15px; line-height: 1.55; }
-  .pg-sec .et { display: inline-block; min-width: 46px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-mute); }
-  .pg-lista { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.6; }
-  .origen { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; box-shadow: var(--shadow-sm); }
-  .or-fila { display: flex; gap: 12px; align-items: flex-start; }
-  .or-fila .c-t { font-weight: 700; font-size: 16px; }
-  .or-fila .c-a { color: var(--fg-soft); font-size: 13.5px; }
-  .pg .dato { margin-top: 22px; font-size: 14.5px; }
+  .pg { max-width: 640px; margin: 0 auto; }
+  .pg-bar { position: sticky; top: 0; z-index: 5; margin: 0 -16px; padding: calc(env(safe-area-inset-top) + 6px) 16px 6px; background: var(--glass); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); display: flex; align-items: center; justify-content: space-between; }
+  .pg-bar .mini-tit { font-weight: 600; font-size: 15px; opacity: 0; transition: opacity .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+  .pg-bar.solida .mini-tit { opacity: 1; }
+  .pg-bar .dado { font-size: 13px; padding: 6px 11px; }
+
+  .hero { padding: 22px 0 6px; }
+  .disco-fila { position: relative; width: min(54vw, 270px); margin: 6px 0 22px; }
+  .hero .funda { width: 100%; border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.45); z-index: 2; }
+  .hero .funda .tit { position: absolute; left: 8%; right: 8%; bottom: 8%; font: 800 30px/1.02 var(--disp); letter-spacing: -0.035em; overflow-wrap: anywhere; text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+  .hero .funda .tit.m { font-size: 24px; } .hero .funda .tit.s { font-size: 19px; }
+  .vinilo { position: absolute; z-index: 1; top: 3%; left: 0; width: 94%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, var(--a) 0 15%, #0d0d10 15.5% 17%, transparent 17.5%),
+      conic-gradient(from 30deg, rgba(255,255,255,.14), rgba(255,255,255,0) 18%, rgba(255,255,255,.1) 50%, rgba(255,255,255,0) 68%, rgba(255,255,255,.14)),
+      repeating-radial-gradient(circle, #121215 0 1.6px, #1c1c20 1.7px 3.2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.4); transform: translateX(70%); animation: sale .95s var(--ease) .12s both; }
+  .vinilo b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 17px/1 var(--disp); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .vinilo b small { font-size: 9px; opacity: .8; }
+  @keyframes sale { from { transform: translateX(0) rotate(-50deg); } to { transform: translateX(70%) rotate(0); } }
+  .hero .fam-l { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--fg-soft); text-decoration: none; }
+  .hero .fam-l .pt { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--a), var(--b)); }
+  .hero h1 { font: 800 34px/1.05 var(--disp); letter-spacing: -0.035em; margin: 8px 0 0; overflow-wrap: anywhere; }
+  .lead { font-size: 19px; line-height: 1.45; color: var(--fg); margin: 12px 0 18px; max-width: 34em; }
+  .acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .play { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 650; font-size: 15px; padding: 11px 18px 11px 14px; border-radius: 99px; color: #fff; background: linear-gradient(135deg, var(--a), var(--b)); box-shadow: 0 8px 22px color-mix(in srgb, var(--a) 35%, transparent); }
+  .play svg { width: 18px; height: 18px; }
+  .nota-g { font: 800 15px/1 var(--disp); padding: 11px 14px; border-radius: 99px; background: var(--surface-2); }
+  .nota-g small { font: 500 12px var(--txt); color: var(--fg-mute); margin-left: 2px; }
+
+  .sec { margin-top: 34px; }
+  .sec h2 { font: 700 19px/1.2 var(--disp); letter-spacing: -0.02em; margin: 0 0 12px; }
+  .sec p { margin: 0 0 8px; font-size: 16.5px; line-height: 1.62; color: var(--fg-soft); max-width: 36em; }
+  .sec p i { color: var(--fg); }
+
+  /* el single: dónde empezó todo */
+  .single { display: flex; gap: 14px; align-items: center; background: var(--surface); border-radius: var(--r); padding: 14px; text-decoration: none; }
+  .single .mini { position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%;
+    background: radial-gradient(circle, #f2f2f7 0 6%, var(--a) 6.5% 30%, #0d0d10 30.5% 32%, transparent 32.5%), repeating-radial-gradient(circle, #121215 0 1.3px, #1e1e22 1.4px 2.6px); }
+  .single .s-tx { flex: 1; min-width: 0; }
+  .single .s-t { font-weight: 700; font-size: 17px; line-height: 1.25; }
+  .single .s-a { font-size: 14px; color: var(--fg-mute); margin-top: 2px; }
+  .single .s-w { font-size: 14.5px; color: var(--fg-soft); margin-top: 6px; line-height: 1.4; }
+  .bt-sp { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--a), var(--b)); }
+  .bt-sp svg { width: 18px; height: 18px; }
+
+  /* la cara A: canciones por año */
+  .cara { list-style: none; margin: 0; padding: 0; position: relative; }
+  .cara::before { content: ""; position: absolute; left: 21px; top: 10px; bottom: 10px; width: 2px; border-radius: 2px; background: linear-gradient(var(--a), var(--b)); opacity: .5; }
+  .cara li { position: relative; display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: start; padding: 10px 0; }
+  .cara .ano { position: relative; z-index: 1; font: 800 11.5px/1 var(--disp); text-align: center; padding: 7px 0; border-radius: 99px; background: var(--bg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--a) 55%, transparent); }
+  .cara .c-t { font-weight: 700; font-size: 16px; line-height: 1.3; }
+  .cara .c-a { font-size: 14px; color: var(--fg-mute); }
+  .cara .c-w { font-size: 14.5px; color: var(--fg-soft); margin: 4px 0 0; line-height: 1.45; }
+  .cara .c-x { font-size: 13px; color: var(--fg-mute); margin: 4px 0 0; }
+  .tipo { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-left: 6px; vertical-align: 2px; background: var(--surface-2); color: var(--fg-soft); }
+  .tipo.himno { background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; }
+  .tipo.clasico { background: color-mix(in srgb, var(--a) 22%, transparent); color: var(--fg); }
+  .tipo.joya { background: color-mix(in srgb, var(--b) 22%, transparent); color: var(--fg); }
+  .cara .c-n { font: 800 11px var(--disp); color: var(--fg-mute); margin-left: 6px; }
+
+  .empezar { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .empezar li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: .5px solid var(--line); font-size: 16px; line-height: 1.4; }
+  .empezar li:last-child { border-bottom: 0; }
+  .empezar li::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; background: radial-gradient(circle, var(--bg) 0 18%, var(--a) 20% 44%, #17171b 46%); }
+
+  .gente { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gente span { background: var(--surface); border-radius: 99px; padding: 6px 12px; font-size: 14.5px; font-weight: 500; }
+  .gente.hoy span { background: color-mix(in srgb, var(--a) 18%, var(--surface)); }
+  .sub { font-size: 14px; color: var(--fg-mute); margin: 14px 0 8px; }
+  .sub:first-of-type { margin-top: 0; }
+
+  .dato { margin-top: 34px; border-radius: var(--r); padding: 16px 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--a) 20%, transparent), color-mix(in srgb, var(--b) 14%, transparent)); font-size: 16px; line-height: 1.5; }
+  .dato b { display: block; font: 700 15px var(--disp); margin-bottom: 4px; }
+
   .chips.envuelve { flex-wrap: wrap; overflow: visible; margin: 0; }
-  .chips.envuelve .chip { text-decoration: none; color: var(--fg); }
-  .pg-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .pg-nav a { display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--fg); font-weight: 650; font-size: 14px; max-width: 48%; }
-  .pg-nav a.der { text-align: right; margin-left: auto; }
-  .pg-nav small { display: block; font-weight: 500; font-size: 11.5px; color: var(--fg-mute); }
-  .pg-nav svg { width: 18px; height: 18px; flex: none; color: var(--fg-mute); }
-  .chips .sep { flex: none; align-self: center; font: 700 11px var(--txt); text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-mute); padding: 0 4px 0 8px; }
-  .bloque { font: 800 22px/1.15 var(--tit); font-stretch: 110%; margin: 34px 2px 0; padding-top: 18px; border-top: 2px solid var(--line-firm); }
-  .vacio { text-align: center; color: var(--fg-mute); padding: 40px 10px; }
-  mark { background: var(--amber-soft); color: inherit; border-radius: 3px; }
-  @media (prefers-reduced-motion: reduce) { .g.brilla { animation: none; } }
+
+  .pg-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 40px; }
+  .pg-nav a { display: flex; gap: 10px; align-items: center; text-decoration: none; background: var(--surface); border-radius: var(--r); padding: 10px; min-width: 0; }
+  .pg-nav a.der { flex-direction: row-reverse; text-align: right; }
+  .pg-nav .funda { flex: none; width: 46px; border-radius: 5px; }
+  .pg-nav .funda .ini { font-size: 13px; }
+  .pg-nav span { min-width: 0; font-weight: 650; font-size: 14px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+  .pg-nav small { display: block; font-weight: 500; font-size: 12px; color: var(--fg-mute); }
+
+  @media (prefers-reduced-motion: reduce) { .vinilo { animation: none; } .g, .dado { transition: none; } }
+  @media (min-width: 760px) { .disco-fila { width: 290px; } .hero h1 { font-size: 42px; } }
 </style>
 </head>
 <body>
+<div id="brillo" aria-hidden="true"><i></i><i></i></div>
 <header class="top">
   <div class="fila">
     <a class="volver" href="mando.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Fonoteca</a>
@@ -205,20 +258,34 @@ const TIPO = { himno: 'Himno', clasico: 'Clásico', joya: 'Joya', actual: 'Actua
 const slug = n => fold(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const POR_SLUG = {}; DATOS.gen.forEach(g => { g.sl = slug(g.n); POR_SLUG[g.sl] = g; });
 const buscaSpotify = n => 'https://open.spotify.com/search/' + encodeURIComponent(n.split(' / ')[0].replace(/, \d{4}\)$/, ')').replace(/[()]/g, '').replace(/ +/g, ' ').trim());
-const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-const ATRAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+const ATRAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+
+/* colores de cada familia: [principal, secundario] */
+const FCOL = {
+  electronica: ['#5b3cff', '#00b8f0'], rap: ['#ff7a00', '#e8164f'], rock: ['#d9183b', '#4a1410'], metal: ['#4b5566', '#0d1220'],
+  pop: ['#ff3d9a', '#8b5cf6'], soul: ['#c2410c', '#27358a'], jazz: ['#1d4ed8', '#0f766e'], latina: ['#f43f5e', '#f5a524'],
+  jamaica: ['#13923f', '#f2c40f'], espana: ['#b91c1c', '#e8930c'], clasica: ['#9a6a12', '#3d3833'], mundo: ['#0d9488', '#7c3aed'],
+  moods: ['#8b5cf6', '#ec4899'], decadas: ['#5b6b80', '#e8930c'], paises: ['#0b8fd0', '#1fb357'], ciudades: ['#2f3b4f', '#f43f5e'],
+  discograficas: ['#252b38', '#d9a90b'], sellos: ['#7c3aed', '#06a9c6'], internet: ['#06a9c6', '#a855f7'], pantalla: ['#e2342f', '#3b6ff6'],
+  tecnica: ['#0f9e74', '#3b6ff6'], rarezas: ['#6aa312', '#a21caf'], historia: ['#8a3b0d', '#57534e'], festivales: ['#ea8a06', '#ec4899'],
+  instrumentos: ['#0f766e', '#e8930c'], discos: ['#be123c', '#1e293b']
+};
+const col = f => FCOL[f] || ['#6b7280', '#1f2937'];
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const iniciales = n => { const w = n.replace(/\(.*?\)/g, '').split(/[\s/-]+/).filter(x => x && /[a-zA-Z0-9À-ÿ]/.test(x)); return (w.length > 1 ? w[0][0] + w[1][0] : w[0][0]).toUpperCase(); };
+function funda(g, dentro) {
+  const [a, b] = col(g.f);
+  return '<div class="funda p' + (hash(g.n) % 5) + '" style="--a:' + a + ';--b:' + b + '" aria-hidden="' + (dentro ? 'false' : 'true') + '">' + (dentro || '<span class="ini">' + esc(iniciales(g.n)) + '</span>') + '</div>';
+}
+const pt = f => { const [a, b] = col(f); return '<span class="pt" style="--a:' + a + ';--b:' + b + '"></span>'; };
 
 function tarjeta(g) {
   const q = fold(S.q.trim());
   const dentro = q && !g.k.includes(q) && g.k2.includes(q);
-  const extra = [g.o ? 'origen' : '', g.c ? g.c.length + ' canciones' : '', g.h ? 'historia' : ''].filter(Boolean).join(' · ');
-  return '<article class="g" id="g' + g.i + '" data-i="' + g.i + '" tabindex="0" role="link" aria-label="' + esc(g.n) + '">' +
-    '<div class="g-cab"><h2>' + marcar(g.n) + '</h2><span class="nota' + (g.s >= 10 ? ' top' : g.s >= 8 ? ' alta' : '') + '" title="Nota de Claude">' + g.s + '</span></div>' +
+  return '<article class="g" id="g' + g.i + '" data-i="' + g.i + '" tabindex="0" role="link" aria-label="' + esc(g.n) + '">' + funda(g) +
+    '<div class="g-tx"><div class="g-cab"><h2>' + marcar(g.n) + '</h2><span class="nota' + (g.s >= 10 ? ' top' : g.s >= 8 ? ' alta' : '') + '" title="Nota de Claude">' + g.s + '</span></div>' +
     '<p>' + marcar(g.d) + '</p>' +
-    (g.a ? '<div class="art"><b>Escucha</b>' + marcar(g.a) + '</div>' : '') +
-    (dentro ? '<div class="art aviso">Tu búsqueda aparece dentro de la ficha</div>' : '') +
-    '<div class="acc"><a class="sp" href="' + buscaSpotify(g.n) + '" target="_blank" rel="noopener">' + SPOT + 'Spotify</a>' +
-    '<span class="ver">' + (extra ? extra + ' · ' : '') + 'Ver ficha' + CHEV + '</span></div></article>';
+    (dentro ? '<div class="aviso">Lo que buscas aparece dentro de la ficha</div>' : '') + '</div></article>';
 }
 
 /* --- conexiones: géneros que se nombran entre sí --- */
@@ -242,40 +309,47 @@ function conexiones(g) {
   });
   return out.sort((a, b) => (a.f === g.f) - (b.f === g.f) || b.s - a.s).slice(0, 14);
 }
-const chipG = o => '<a class="chip" href="#' + o.sl + '">' + esc(o.n) + '</a>';
+const chipG = o => '<a class="chip" href="#' + o.sl + '">' + pt(o.f) + esc(o.n) + '</a>';
+const cur = s => esc(s).replace(/\*([^*<]+)\*/g, '<i>$1</i>');
+const nombres = s => s.split(/,\s*|\s·\s/).map(x => x.trim()).filter(Boolean);
 
 function pagina(g) {
   const fam = FAM[g.f], hermanos = DATOS.gen.filter(o => o.f === g.f);
   const pos = hermanos.indexOf(g), ant = hermanos[pos - 1], sig = hermanos[pos + 1];
-  const canc = g.c ? '<section class="pg-sec"><h3>Canciones · por año</h3><ol class="canc">' + g.c.slice().sort((a, b) => a.y - b.y).map((c, i) =>
-    '<li><span class="c-n">' + (i + 1) + '</span><a class="c-sp" href="' + esc(c.u) + '" target="_blank" rel="noopener" aria-label="Escuchar en Spotify">' + SPOT + '</a><div class="c-tx">' +
-    '<div class="c-t">' + esc(c.t) + '<span class="tipo ' + c.k + '">' + TIPO[c.k] + '</span><span class="c-nota">' + c.s + '/10</span></div>' +
-    '<div class="c-a">' + esc(c.a) + ' · ' + c.y + '</div>' +
-    '<p class="c-w">' + esc(c.w) + '</p>' +
-    '<p class="c-x">🎧 ' + esc(c.m) + (c.x ? ' · 💡 ' + esc(c.x) : '') + '</p></div></li>').join('') + '</ol></section>' : '';
-  const origen = g.o ? '<section class="pg-sec origen"><h3>Dónde empezó todo</h3>' +
-    '<div class="or-fila"><a class="c-sp" href="' + buscaSpotify(g.o.t + ' ' + g.o.a) + '" target="_blank" rel="noopener" aria-label="Buscar en Spotify">' + SPOT + '</a>' +
-    '<div><div class="c-t">' + esc(g.o.t) + '</div><div class="c-a">' + esc(g.o.a) + ' · ' + g.o.y + '</div>' + (g.o.w ? '<p class="c-w">' + esc(g.o.w) + '</p>' : '') + '</div></div></section>' : '';
+  const [a, b] = col(g.f);
+  const largo = g.n.length > 22 ? ' s' : g.n.length > 12 ? ' m' : '';
+  const hero = '<div class="hero">' +
+    '<div class="disco-fila">' + funda(g, '<h1 class="tit' + largo + '">' + esc(g.n) + '</h1>') +
+    '<div class="vinilo" style="--a:' + a + '" title="Nota de Claude: ' + g.s + ' sobre 10"><b>' + g.s + '<small>/10</small></b></div></div>' +
+    '<a class="fam-l" href="#" data-fam="' + g.f + '">' + pt(g.f) + esc(fam.n) + '</a>' +
+    '<p class="lead">' + cur(g.d) + '</p>' +
+    '<div class="acciones"><a class="play" href="' + buscaSpotify(g.n) + '" target="_blank" rel="noopener">' + SPOT + 'Escuchar en Spotify</a></div></div>';
+  const origen = g.o ? '<section class="sec"><h2>Dónde empezó todo</h2><a class="single" href="' + buscaSpotify(g.o.t + ' ' + g.o.a) + '" target="_blank" rel="noopener">' +
+    '<span class="mini" aria-hidden="true"></span><span class="s-tx"><span class="s-t">' + esc(g.o.t) + '</span><span class="s-a" style="display:block">' + esc(g.o.a) + ', ' + g.o.y + '</span>' +
+    (g.o.w ? '<span class="s-w" style="display:block">' + esc(g.o.w) + '</span>' : '') + '</span><span class="bt-sp" aria-label="Buscar en Spotify">' + SPOT + '</span></a></section>' : '';
+  const canc = g.c ? '<section class="sec"><h2>Canciones, de la primera a la última</h2><ol class="cara">' + g.c.slice().sort((x, y) => x.y - y.y).map(c =>
+    '<li><span class="ano">' + c.y + '</span><div><div class="c-t">' + esc(c.t) + '<span class="tipo ' + c.k + '">' + TIPO[c.k] + '</span><span class="c-n">' + c.s + '/10</span></div>' +
+    '<div class="c-a">' + esc(c.a) + '</div><p class="c-w">' + esc(c.w) + '</p>' +
+    '<p class="c-x">' + esc(c.m) + (c.x ? '. ' + esc(c.x) : '') + '</p></div>' +
+    '<a class="bt-sp" href="' + esc(c.u) + '" target="_blank" rel="noopener" aria-label="Escuchar ' + esc(c.t) + ' en Spotify">' + SPOT + '</a></li>').join('') + '</ol></section>' : '';
   const con = conexiones(g);
   const otros = hermanos.filter(o => o !== g && con.indexOf(o) < 0);
   const cerca = otros.slice(Math.max(0, otros.findIndex(o => o.i > g.i) - 4)).slice(0, 8);
-  const cur = s => s.replace(/\*([^*<]+)\*/g, '<i>$1</i>');
-  return '<div class="pg">' +
-    '<div class="pg-bar"><button class="volver" id="pgAtras">' + ATRAS + 'Géneros</button></div>' +
-    '<div class="pg-cab"><a class="pg-fam" href="#" data-fam="' + g.f + '">' + esc(fam.n) + '</a>' +
-    '<div class="pg-tit"><h1>' + esc(g.n) + '</h1><span class="nota big' + (g.s >= 10 ? ' top' : g.s >= 8 ? ' alta' : '') + '" title="Nota de Claude">' + g.s + '<small>/10</small></span></div>' +
-    '<p class="pg-lead">' + cur(esc(g.d)) + '</p>' +
-    '<a class="sp grande" href="' + buscaSpotify(g.n) + '" target="_blank" rel="noopener">' + SPOT + 'Escuchar en Spotify</a></div>' +
-    origen +
-    (g.h ? '<section class="pg-sec"><h3>Contexto e historia</h3><p>' + cur(esc(g.h)) + '</p></section>' : '') +
+  const navA = o => funda(o) + '<span><small>' + (o === ant ? 'Anterior' : 'Siguiente') + '</small>' + esc(o.n) + '</span>';
+  return '<div class="pg" style="--a:' + a + ';--b:' + b + '">' +
+    '<div class="pg-bar" id="pgBar"><button class="volver" id="pgAtras">' + ATRAS + 'Géneros</button><span class="mini-tit">' + esc(g.n) + '</span><button class="dado" id="pgDado">🎲 Otro</button></div>' +
+    hero + origen +
+    (g.h ? '<section class="sec"><h2>De dónde viene</h2><p>' + cur(g.h) + '</p></section>' : '') +
     canc +
-    (g.t ? '<section class="pg-sec"><h3>Para empezar</h3><ul class="pg-lista">' + g.t.split(' · ').map(x => '<li>' + cur(esc(x)) + '</li>').join('') + '</ul></section>' : '') +
-    (g.a || g.y ? '<section class="pg-sec"><h3>Artistas</h3>' + (g.a ? '<p><b class="et">Clave</b>' + esc(g.a) + '</p>' : '') + (g.y ? '<p><b class="et">Hoy</b>' + esc(g.y) + '</p>' : '') + '</section>' : '') +
-    (g.x ? '<div class="dato"><b>Dato:</b> ' + cur(esc(g.x)) + '</div>' : '') +
-    (con.length ? '<section class="pg-sec"><h3>Conectado con</h3><div class="chips envuelve">' + con.map(chipG).join('') + '</div></section>' : '') +
-    (cerca.length ? '<section class="pg-sec"><h3>Más de ' + esc(fam.n) + '</h3><div class="chips envuelve">' + cerca.map(chipG).join('') + '</div></section>' : '') +
-    '<nav class="pg-nav">' + (ant ? '<a href="#' + ant.sl + '">' + ATRAS + '<span><small>Anterior</small>' + esc(ant.n) + '</span></a>' : '<span></span>') +
-    (sig ? '<a class="der" href="#' + sig.sl + '"><span><small>Siguiente</small>' + esc(sig.n) + '</span>' + CHEV + '</a>' : '<span></span>') + '</nav>' +
+    (g.t ? '<section class="sec"><h2>Para empezar</h2><ul class="empezar">' + g.t.split(' · ').map(x => '<li>' + cur(x) + '</li>').join('') + '</ul></section>' : '') +
+    (g.a || g.y ? '<section class="sec"><h2>Quién lo hizo grande</h2>' +
+      (g.a ? '<div class="sub">Los nombres clave</div><div class="gente">' + nombres(g.a).map(n => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') +
+      (g.y ? '<div class="sub">Quién lo mantiene vivo hoy</div><div class="gente hoy">' + nombres(g.y).map(n => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') + '</section>' : '') +
+    (g.x ? '<div class="dato"><b>¿Sabías que…?</b>' + cur(g.x) + '</div>' : '') +
+    (con.length ? '<section class="sec"><h2>Conectado con</h2><div class="chips envuelve">' + con.map(chipG).join('') + '</div></section>' : '') +
+    (cerca.length ? '<section class="sec"><h2>Más de ' + esc(fam.n.charAt(0).toLowerCase() + fam.n.slice(1)) + '</h2><div class="chips envuelve">' + cerca.map(chipG).join('') + '</div></section>' : '') +
+    '<nav class="pg-nav">' + (ant ? '<a href="#' + ant.sl + '">' + navA(ant) + '</a>' : '<span></span>') +
+    (sig ? '<a class="der" href="#' + sig.sl + '">' + navA(sig) + '</a>' : '<span></span>') + '</nav>' +
     '</div>';
 }
 
@@ -290,23 +364,23 @@ function visibles() {
 }
 function pintar() {
   const l = visibles();
-  $('#cuenta').textContent = l.length === DATOS.gen.length ? DATOS.gen.length : l.length + ' de ' + DATOS.gen.length;
+  $('#cuenta').textContent = (l.length === DATOS.gen.length ? DATOS.gen.length : l.length + ' de ' + DATOS.gen.length) + ' fichas';
   $('#borrar').hidden = !S.q;
   const cuenta = f => DATOS.gen.filter(g => g.f === f).length;
-  const chip = f => '<button class="chip' + (S.fam === f.id ? ' on' : '') + '" data-f="' + f.id + '">' + esc(f.n) + '<i>' + cuenta(f.id) + '</i></button>';
+  const chip = f => '<button class="chip' + (S.fam === f.id ? ' on' : '') + '" data-f="' + f.id + '">' + pt(f.id) + esc(f.n) + '<i>' + cuenta(f.id) + '</i></button>';
   $('#fams').innerHTML = '<button class="chip' + (!S.fam ? ' on' : '') + '" data-f="">Todo</button>' +
     DATOS.fam.filter(f => f.g).map(chip).join('') + '<span class="sep">Más allá</span>' + DATOS.fam.filter(f => !f.g).map(chip).join('');
   $('#filtros').innerHTML = FILTROS.map(([id, t]) => '<button class="chip' + (S.orden === id ? ' on' : '') + '" data-o="' + id + '">' + t + '</button>').join('');
   const m = $('#main');
-  if (!l.length) { m.innerHTML = '<div class="vacio">Nada por aquí.' + (S.q ? '<br>Prueba con otra palabra.' : '') + '</div>'; return; }
-  if (S.q || S.orden !== 'lista') { m.innerHTML = '<div class="lista" style="margin-top:12px">' + l.map(tarjeta).join('') + '</div>'; return; }
+  if (!l.length) { m.innerHTML = '<div class="vacio">No hay nada con esa palabra.<br>Prueba con otra o quita el filtro de familia.</div>'; return; }
+  if (S.q || S.orden !== 'lista') { m.innerHTML = '<div class="lista" style="margin-top:14px">' + l.map(tarjeta).join('') + '</div>'; return; }
   let antes = true;
   m.innerHTML = DATOS.fam.map(f => {
     const de = l.filter(g => g.f === f.id);
     if (!de.length) return '';
     const cab = antes && !f.g && !S.fam ? '<h2 class="bloque">Más allá de los géneros</h2>' : '';
     if (!f.g) antes = false;
-    return cab + '<div class="fam">' + esc(f.n) + '</div><div class="lista">' + de.map(tarjeta).join('') + '</div>';
+    return cab + '<div class="fam">' + pt(f.id) + esc(f.n) + '<small>' + de.length + '</small></div><div class="lista">' + de.map(tarjeta).join('') + '</div>';
   }).join('');
 }
 
@@ -318,10 +392,14 @@ function ruta() {
     if (!enFicha) { yLista = scrollY; pasos = 0; }
     pasos++;
     enFicha = true;
+    const [a, b] = col(g.f);
+    document.documentElement.style.setProperty('--c1', a);
+    document.documentElement.style.setProperty('--c2', b);
     document.body.classList.add('en-ficha');
     document.title = g.n + ' · Géneros';
     $('#main').innerHTML = pagina(g);
     scrollTo(0, 0);
+    barra();
     return;
   }
   const volvia = enFicha;
@@ -331,14 +409,19 @@ function ruta() {
   pintar();
   if (volvia) scrollTo(0, yLista);
 }
+/* la barra de la ficha muestra el nombre cuando la funda ya no se ve */
+function barra() { const b = $('#pgBar'), h = $('.disco-fila'); if (b && h) b.classList.toggle('solida', h.getBoundingClientRect().bottom < 50); }
+addEventListener('scroll', () => { if (enFicha) barra(); }, { passive: true });
 addEventListener('hashchange', ruta);
 const abrir = g => { if (!enFicha) desdeLista = true; location.hash = g.sl; };
 const aLista = () => { if (desdeLista && pasos > 0) history.go(-pasos); else location.hash = ''; };
+const alAzar = () => { let l = enFicha ? DATOS.gen : visibles(); if (!l.length) l = DATOS.gen; abrir(l[Math.floor(Math.random() * l.length)]); };
 
 $('#main').onclick = e => {
   if (e.target.closest('#pgAtras')) return aLista();
+  if (e.target.closest('#pgDado')) return alAzar();
   const f = e.target.closest('[data-fam]');
-  if (f) { e.preventDefault(); S.fam = f.dataset.fam; S.q = ''; $('#q').value = ''; history.replaceState(null, '', location.pathname); ruta(); scrollTo(0, 0); return; }
+  if (f) { e.preventDefault(); S.fam = f.dataset.fam; S.q = ''; $('#q').value = ''; history.replaceState(null, '', location.pathname); enFicha = false; ruta(); scrollTo(0, 0); return; }
   if (e.target.closest('a')) return;
   const c = e.target.closest('.g[data-i]');
   if (c) abrir(DATOS.gen[+c.dataset.i]);
@@ -354,10 +437,7 @@ $('#filtros').onclick = e => {
 let t;
 $('#q').oninput = e => { S.q = e.target.value; clearTimeout(t); t = setTimeout(() => { pintar(); scrollTo(0, 0); }, 80); };
 $('#borrar').onclick = () => { $('#q').value = ''; S.q = ''; pintar(); $('#q').focus(); };
-$('#dado').onclick = () => {
-  let l = visibles(); if (!l.length) l = DATOS.gen;
-  abrir(l[Math.floor(Math.random() * l.length)]);
-};
+$('#dado').onclick = alAzar;
 ruta();
 </script>
 </body>
