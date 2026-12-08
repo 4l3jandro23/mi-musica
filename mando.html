@@ -806,6 +806,7 @@
   .locales { margin: 4px 0 14px; }
   .locales .fila-sec { margin-top: 6px; }
   .btn.ghost.ico#bBuscar { display: grid; place-items: center; }
+  .btn.ghost.ico#bGeneros { display: grid; place-items: center; }
   @media (min-width: 1000px) { #bBuscar { display: none !important; } }
   .opc button, .opc a { flex-wrap: wrap; }
   .opc > button > .sub, .opc > a > .sub { flex-basis: calc(100% - 34px); margin: -9px 0 0 33px; }
@@ -1780,6 +1781,7 @@
 <header class="top">
   <div class="bar">
     <div class="logo"><i class="marca"></i>Fonoteca</div>
+    <a class="btn ghost ico" id="bGeneros" href="generos.html" title="Géneros"></a>
     <button class="btn ghost ico" id="bBuscar" title="Buscar"></button>
     <button class="cupo" id="bCupo" title="Cuánto estás usando de Spotify"><i></i><span>Cupo</span></button>
     <button class="btn ghost ico" id="bRecargar" title="Volver a leer de Spotify"></button>
@@ -2891,6 +2893,7 @@ const TABS = [
   { id: 'historia', txt: 'Tu historia', ic: 'reloj' },
   { id: 'tiempo', txt: 'Tus años', ic: 'tiempo' },
   { id: 'rescate', txt: 'Rescate', ic: 'rescate' },
+  { id: 'generos', txt: 'Géneros', ic: 'nota', url: 'generos.html' },
   { id: 'historias', txt: 'Historias de la música', ic: 'libro', url: 'historias.html' },
   { id: 'portadas', txt: 'Portadas', ic: 'imagen' },
   { id: 'artistas', txt: 'Seguidos', ic: 'persona' },
@@ -2903,7 +2906,8 @@ const TABS = [
 /* En el movil: cuatro pestañas principales abajo y «Más» con el resto */
 /* 2026-12-07: un camino claro. Por decidir (cribar) → Descartadas (lo que quitas de Spotify) → Me gusta */
 const PRINCIPALES = ['inicio', 'decidir', 'descartadas', 'likes'];
-const SUB_TAB = { rescate: 'recupera, una a una, lo que quitaste de Me gusta', tiempo: 'tus canciones de cada año y lo que pasaba entonces', historia: 'lo que te ha gustado, año a año', historias: 'los géneros y su historia', portadas: 'la imagen de cada playlist', artistas: 'los que sigues en Spotify', falta: 'las canciones clave de tus historias que aún no tienes',
+const SUB_TAB = { rescate: 'recupera, una a una, lo que quitaste de Me gusta', tiempo: 'tus canciones de cada año y lo que pasaba entonces', historia: 'lo que te ha gustado, año a año', generos: 'tu chuleta de géneros: qué es cada uno y qué escuchar',
+  historias: 'los géneros y su historia', portadas: 'la imagen de cada playlist', artistas: 'los que sigues en Spotify', falta: 'las canciones clave de tus historias que aún no tienes',
   buscar: 'canciones, discos y artistas', discos: 'los que guardas en Spotify', escuchas: 'lo que más escuchas', cambios: 'deshacer lo que has hecho' };
 function pintarTabs() {
   const tb = t => '<button class="tab' + (t.mas ? ' tmas' : '') + (S.tab === t.id ? ' on' : '') + '" data-t="' + t.id + '">' + ic(t.ic) + t.txt + '</button>';
@@ -12251,6 +12255,7 @@ function revisarHistoria(h, res) {
    ============================================================ */
 $('#bRecargar').innerHTML = ic('recargar');
 $('#bBuscar').innerHTML = ic('buscar');
+$('#bGeneros').innerHTML = ic('nota');
 $('#bBuscar').onclick = () => irATab('buscar');
 document.querySelector('.logo .marca').innerHTML = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#263acc"/><circle cx="300" cy="196" r="150" fill="#121318"/><circle cx="300" cy="196" r="58" fill="#96a6ff"/><rect x="78" y="212" width="272" height="272" rx="14" fill="#efece4"/></svg>';
 $('#bAjustes').innerHTML = ic('ajustes');
