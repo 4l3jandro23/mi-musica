@@ -14,6 +14,7 @@
 <link rel="manifest" href="mando.webmanifest">
 <link rel="icon" href="favicon-32.png?v=20261111" sizes="32x32">
 <title>Fonoteca</title>
+<script>/* el tema antes de pintar nada (sin parpadeo) */ try { const p = JSON.parse(localStorage.getItem('mando_prefs_v1') || '{}'); const t = p.tema === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p.tema; if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
@@ -1833,7 +1834,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-07c';
+const VERSION = '2026-12-09a';
 let _plvHecho = false;
 for (const t of [8000, 25000, 60000]) setTimeout(() => { if (!_plvHecho && S.me) { _plvHecho = true; plVistasDesdeCopias().catch(() => {}); } }, t);
 const CONECTAR = 'mando.html?conectar=mando';
@@ -5550,7 +5551,7 @@ function aplicarAcento() {
   r.setProperty('--amber-soft', 'color-mix(in srgb, ' + c + ' ' + (osc ? 16 : 20) + '%, transparent)');
   r.setProperty('--on-amber', osc ? '#12100e' : '#ffffff');
 }
-try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aplicarAcento); } catch (e) {}
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (PREFS.tema === 'auto') aplicarTema(); else aplicarAcento(); }); } catch (e) {}
 const NOMBRE_P = { ant: 'Anterior', sig: 'Siguiente', pp: 'Reproducir o pausar', shuffle: 'Aleatorio', repeat: 'Repetir' };
 function nombrarBotones() {
   document.querySelectorAll('button[data-p]').forEach(b => {
@@ -10677,7 +10678,7 @@ function hojaAjustes() {
     (() => { const l = leer(K_ERR, []); return '<h3>Fallos recientes</h3>' + (l.length ? '<p class="soft tiny">Si algo falla, pulsa «Copiar» y pégaselo a Claude: así se ve exactamente qué ha pasado.</p><div class="tiny" style="max-height:170px;overflow:auto;background:var(--surface);border-radius:10px;padding:8px 10px">' +
       l.slice(0, 12).map(x => '<div style="margin-bottom:6px"><b>' + new Date(x.at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</b> ' + esc(x.donde) + ' · ' + esc(x.msg) + (x.ruta ? ' <span class="mute">[' + esc(x.ruta) + ']</span>' : '') + '</div>').join('') +
       '</div><div class="btnrow" style="margin-top:6px"><button class="btn sm" id="aErrC">Copiar</button><button class="btn sm ghost" id="aErrB">Vaciar</button></div>' : '<p class="tiny mute">Ninguno. 🎉</p>'); })() +
-    '<h3>Tema</h3><div class="chips" id="aTema">' + [['', 'Oscuro'], ['light', 'Claro']].map(t => '<button class="chip' + ((PREFS.tema || '') === t[0] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    '<h3>Tema</h3><div class="chips" id="aTema">' + [['auto', 'Automático'], ['', 'Oscuro'], ['light', 'Claro']].map(t => '<button class="chip' + ((PREFS.tema || '') === t[0] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
     '<h3>Color</h3><div class="acentos" id="aAc">' + ACENTOS.map(a => '<button class="' + ((PREFS.acento || '') === a[0] ? 'on' : '') + '" data-a="' + a[0] + '" title="' + a[1] + '" aria-label="' + a[1] + '" style="background:' + (temaOscuro() ? a[2] : a[3]) + '"></button>').join('') + '</div>' +
     '<p class="mute tiny" style="margin-top:16px">Versión ' + VERSION + '</p>', h => {
       h.querySelector('#aCopia').onclick = () => { cerrarHoja(); copiaDeTodo(); };
@@ -10738,7 +10739,8 @@ async function hojaDiagnostico() {
     }
   });
 }
-function aplicarTema() { if (PREFS.tema) document.documentElement.dataset.theme = PREFS.tema; else delete document.documentElement.dataset.theme; aplicarAcento(); }
+/* «auto»: sigue el modo oscuro del aparato y cambia solo cuando el aparato cambia */
+function aplicarTema() { const t = PREFS.tema === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : PREFS.tema; if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; aplicarAcento(); }
 async function copiaDeTodo() {
   const est = (S.playlists || []).reduce((a, p) => a + Math.ceil((p.total || 0) / 50), 0) + 60;
   if (!(await avisoCoste(est, 'La copia de todo'))) return;
