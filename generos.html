@@ -13,7 +13,7 @@
 <title>Géneros · Fonoteca</title>
 <script>
   /* el mismo tema que elijas en la Fonoteca */
-  try { const p = JSON.parse(localStorage.getItem('mando_prefs_v1') || '{}'); if (p.tema) document.documentElement.dataset.theme = p.tema; } catch (e) {}
+  try { const p = JSON.parse(localStorage.getItem('mando_prefs_v1') || '{}'); if (p.tema === 'auto') document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; else if (p.tema) document.documentElement.dataset.theme = p.tema; } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
