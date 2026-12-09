@@ -327,7 +327,8 @@ const FCOL = {
 };
 const col = f => FCOL[f] || ['#6b7280', '#1f2937'];
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-const iniciales = n => { const w = n.replace(/\(.*?\)/g, '').split(/[\s/-]+/).filter(x => x && /[a-zA-Z0-9À-ÿ]/.test(x)); return (w.length > 1 ? w[0][0] + w[1][0] : w[0][0]).toUpperCase(); };
+const iniciales = n => { const w = n.replace(/\(.*?\)/g, '').split(/[\s/-]+/).filter(x => x && /[a-zA-Z0-9À-ÿ]/.test(x)); if (!w.length) return (n.trim()[0] || '♪'); /* «† (Cross)» y nombres solo con símbolos */
+  return (w.length > 1 ? w[0][0] + w[1][0] : w[0][0]).toUpperCase(); };
 function funda(g, dentro) {
   const [a, b] = col(g.f);
   return '<div class="funda p' + (hash(g.n) % 5) + '" style="--a:' + a + ';--b:' + b + '" aria-hidden="' + (dentro ? 'false' : 'true') + '">' + (dentro || '<span class="ini">' + esc(iniciales(g.n)) + '</span>') + '</div>';
