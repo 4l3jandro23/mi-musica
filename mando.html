@@ -1834,7 +1834,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-09a';
+const VERSION = '2026-12-09b';
 let _plvHecho = false;
 for (const t of [8000, 25000, 60000]) setTimeout(() => { if (!_plvHecho && S.me) { _plvHecho = true; plVistasDesdeCopias().catch(() => {}); } }, t);
 const CONECTAR = 'mando.html?conectar=mando';
@@ -2901,10 +2901,8 @@ const TABS = [
   { id: 'tiempo', txt: 'Tus años', ic: 'tiempo' },
   { id: 'rescate', txt: 'Rescate', ic: 'rescate' },
   { id: 'generos', txt: 'Géneros', ic: 'nota', url: 'generos.html' },
-  { id: 'historias', txt: 'Historias de la música', ic: 'libro', url: 'historias.html' },
   { id: 'portadas', txt: 'Portadas', ic: 'imagen' },
   { id: 'artistas', txt: 'Seguidos', ic: 'persona' },
-  { id: 'falta', txt: 'Te falta', ic: 'estrella' },
   { id: 'buscar', txt: 'Buscar', ic: 'buscar' },
   { id: 'discos', txt: 'Discos guardados', ic: 'disco', mas: true },
   { id: 'escuchas', txt: 'Estadísticas', ic: 'grafica', mas: true },
@@ -2913,8 +2911,8 @@ const TABS = [
 /* En el movil: cuatro pestañas principales abajo y «Más» con el resto */
 /* 2026-12-07: un camino claro. Por decidir (cribar) → Descartadas (lo que quitas de Spotify) → Me gusta */
 const PRINCIPALES = ['inicio', 'decidir', 'descartadas', 'likes'];
-const SUB_TAB = { rescate: 'recupera, una a una, lo que quitaste de Me gusta', tiempo: 'tus canciones de cada año y lo que pasaba entonces', historia: 'lo que te ha gustado, año a año', generos: 'tu chuleta de géneros: qué es cada uno y qué escuchar',
-  historias: 'los géneros y su historia', portadas: 'la imagen de cada playlist', artistas: 'los que sigues en Spotify', falta: 'las canciones clave de tus historias que aún no tienes',
+const SUB_TAB = { rescate: 'recupera, una a una, lo que quitaste de Me gusta', tiempo: 'tus canciones de cada año', historia: 'lo que te ha gustado, año a año', generos: 'tu chuleta de géneros: qué es cada uno y qué escuchar',
+  portadas: 'la imagen de cada playlist', artistas: 'los que sigues en Spotify',
   buscar: 'canciones, discos y artistas', discos: 'los que guardas en Spotify', escuchas: 'lo que más escuchas', cambios: 'deshacer lo que has hecho' };
 function pintarTabs() {
   const tb = t => '<button class="tab' + (t.mas ? ' tmas' : '') + (S.tab === t.id ? ' on' : '') + '" data-t="' + t.id + '">' + ic(t.ic) + t.txt + '</button>';
@@ -2969,7 +2967,7 @@ function render() {
   pintarTabs();
   const m = $('#main');
   m.onclick = null; m.onkeydown = null;
-  const titulos = { playlists: 'Tus playlists', discos: 'Discos guardados', artistas: 'Artistas que sigues', falta: 'Lo que te falta', tiempo: 'Tus años', rescate: 'Rescate', mis: 'Mis artistas', buscar: 'Buscar', escuchas: 'Estadísticas', cambios: 'Cambios' };
+  const titulos = { playlists: 'Tus playlists', discos: 'Discos guardados', artistas: 'Artistas que sigues', tiempo: 'Tus años', rescate: 'Rescate', mis: 'Mis artistas', buscar: 'Buscar', escuchas: 'Estadísticas', cambios: 'Cambios' };
   if (!S.vista && titulos[S.tab] && conectado()) m.dataset.titulo = titulos[S.tab]; else delete m.dataset.titulo;
   { const tp = $('#titPant'); tp.textContent = m.dataset.titulo || ''; tp.hidden = !m.dataset.titulo; }
   const clave = S.tab + '|' + S.pila.length + '|' + (S.vista ? 'v' : '');
@@ -2979,7 +2977,7 @@ function render() {
   document.body.classList.toggle('en-rescate', S.tab === 'rescate' && !S.vista);
   if (!conectado()) { m.innerHTML = htmlSinConexion(); pintarAccion(); return; }
   if (S.vista) return S.vista.pintar(m);
-  const f = { playlists: vPlaylists, inicio: vInicio, casas: vCasas, likes: vLikes, misdiscos: vMisDiscos, discos: vDiscos, artistas: vArtistas, falta: vFalta, tiempo: vTiempo, rescate: vRescate, mis: vMis, buscar: vBuscar, escuchas: vEscuchas, historia: vHistoria, portadas: vPortadas, decidir: vDecidir, descartadas: vDescartadas, cambios: vCambios }[S.tab];
+  const f = { playlists: vPlaylists, inicio: vInicio, casas: vCasas, likes: vLikes, misdiscos: vMisDiscos, discos: vDiscos, artistas: vArtistas, tiempo: vTiempo, rescate: vRescate, mis: vMis, buscar: vBuscar, escuchas: vEscuchas, historia: vHistoria, portadas: vPortadas, decidir: vDecidir, descartadas: vDescartadas, cambios: vCambios }[S.tab];
   f(m);
 }
 function htmlSinConexion() {
@@ -3850,13 +3848,12 @@ async function vInicio(m) {
     if (/\d/.test(n)) n = n.replace(/4/g, 'a').replace(/3/g, 'e').replace(/1/g, 'i').replace(/0/g, 'o');
     return n ? ', ' + esc(n.charAt(0).toUpperCase() + n.slice(1)) : '';
   };
-  m.innerHTML = '<h1 class="saludo" id="inSal">' + sal + nom() + '</h1>' + tarjetaGeneros() + '<div id="inAhora"></div><div id="inTri"></div><div id="inQuit"></div><div id="inPongo"></div><div id="inBj"></div><div id="inIdeas"></div><div id="inCdia"></div><div id="inDia"></div><div class="atajos" id="inAtajos"></div><div id="inNov"></div><div id="inDiscos"></div><div id="inNuevas"></div><div id="inVuelve"></div><div id="inRec"></div><div id="inHoy"></div><div id="inCaps"></div><div id="inPls"></div><div id="inEtq"></div>';
+  m.innerHTML = '<h1 class="saludo" id="inSal">' + sal + nom() + '</h1>' + tarjetaGeneros() + '<div id="inAhora"></div><div id="inTri"></div><div id="inQuit"></div><div id="inPongo"></div><div id="inBj"></div><div id="inIdeas"></div><div id="inDia"></div><div class="atajos" id="inAtajos"></div><div id="inNov"></div><div id="inDiscos"></div><div id="inNuevas"></div><div id="inVuelve"></div><div id="inRec"></div><div id="inHoy"></div><div id="inCaps"></div><div id="inPls"></div><div id="inEtq"></div>';
   const vivo = () => S.tab === 'inicio' && !S.vista && $('#inAtajos');
   if (!S.me) yo().then(() => { const x = $('#inSal'); if (x) x.innerHTML = sal + nom(); }).catch(() => {});
   pintarAhoraInicio();
   if (!ghCfg()) { const el = $('#inTri'); if (el) { el.insertAdjacentHTML('beforebegin', '<button class="idea-ent" id="inSync"><span class="ic">' + ic('movil') + '</span><span><b>Este aparato no se sincroniza</b><small>Lo que cambies aquí no llega a tus otros aparatos. Vincúlalo en un minuto.</small></span></button>'); $('#inSync').onclick = () => hojaAjustes(); } }
   pintarBandeja(vivo).catch(() => {});
-  pintarCancionDia(vivo).catch(() => {});
   (async () => {
     /* lo primero: lo que te queda por decidir en las temporales */
     const el = $('#inTri'); if (!el) return;
@@ -3887,14 +3884,11 @@ async function vInicio(m) {
   const likesN = S.likes ? S.likes.length : ((await cacheLeer('likes')) || { pistas: [] }).pistas.length;
   if (!vivo()) return;
   const md = S.md;
-  const faltaR = await cacheLeer('faltaRes');
-  if (!vivo()) return;
   const pend = md ? md.discos.filter(d => !estadoDisco(d.id) || estadoDisco(d.id) === 'Pendiente').length : null;
   const at = [
     ['likes', 'corazon', 'Me gusta', likesN ? likesN.toLocaleString('es-ES') + ' canciones' : '', 'linear-gradient(135deg,#4a2fd0,#b8a7ff)'],
     ['decidir', 'check', 'Por decidir', (() => { const T = new Set(PREFS.temporales || []); const q = (S.playlists || []).filter(p => T.has(p.id)).reduce((a, p) => a + p.total, 0); return q ? 'quedan ' + n$(q) : 'temporales'; })(), 'linear-gradient(135deg,#1f8a5b,#6fd6a4)'],
     ['historia', 'reloj', 'Tu historia', 'año a año', 'linear-gradient(135deg,#7a2fd0,#ff7ab8)'],
-    ['falta', 'estrella', 'Lo que te falta', faltaR && faltaR.total ? 'en ' + n$(faltaR.total) + ' historias' : 'de tus historias', ''],
     ['artistas', 'persona', 'Seguidos', (S.artistas || S.segCache) ? n$((S.artistas || S.segCache).length) + ' artistas' : 'tus artistas', 'linear-gradient(135deg,#c47a0a,#f4b13e)'],
     ['tiempo', 'tiempo', 'Tus años', 'tu música, año a año', '']
   ];
@@ -3912,14 +3906,6 @@ async function vInicio(m) {
     irATab(a);
   };
   pintarVuelve(vivo).catch(() => {});
-  /* lo que te falta (de lo calculado la última vez: no gasta nada) */
-  (faltaR && faltaR.l && faltaR.l.length ? Promise.resolve(faltaR) : Promise.reject()).then(c => {
-    const el = $('#inNov'); if (!el || !vivo()) return;
-    el.innerHTML = '<div class="fila-sec"><h3>Lo que te falta</h3><button data-ir="1">Ver todas</button></div><div class="ft-mini">' +
-      c.l.slice(0, 3).map(x => '<button data-ir="1"><i class="pto" style="background:' + esc(x.color) + '"></i><span class="nowrap"><b>' + esc(x.titulo) + '</b></span>' +
-        '<span class="tiny mute">tienes ' + x.si + ' de ' + x.n + '</span><span class="ft-barra"><i style="width:' + Math.round(100 * x.si / x.n) + '%"></i></span></button>').join('') + '</div>';
-    el.onclick = e => { if (e.target.closest('[data-ir]')) irATab('falta'); };
-  }).catch(() => {});
   /* tus artistas de hoy: unos cuantos de los que sigues, distintos cada día (sin gastar nada) */
   (async () => {
     const l0 = S.artistas || S.segCache || await cacheLeer('seguidos');
@@ -4003,12 +3989,8 @@ function pintarAhoraInicio() {
     '<div style="min-width:0;flex:1"><div class="eti">' + (s.playing ? 'Sonando ahora' : 'En pausa') + (s.disp ? ' · ' + esc(s.disp.name) : '') + '</div><b class="nowrap">' + esc(s.p.title) + '</b><div class="soft tiny nowrap">' + esc(nombresArtistas(s.p)) + '</div></div>' +
     '<button class="btn pri bplay" style="width:46px;height:46px;padding:0;border-radius:50%" aria-label="Pausa">' + ic(s.playing ? 'pausa' : 'play') + '</button></div>';
   tintar(el);
-  historiasDe(s.p).then(l => {
-    const a = el.querySelector('.ahora'); if (!l.length || !a || S.suena !== s) return;
-    const t = a.querySelector('div[style*="min-width:0"]'); if (t) t.insertAdjacentHTML('beforeend', '<a class="ahora-hist" href="' + enlaceHist(l[0]) + '">' + ic('libro') + '<span class="nowrap">En «' + esc(l[0].h.titulo) + '»</span></a>');
-  }).catch(() => {});
   el.querySelector('.ahora').onclick = e => {
-    if (e.target.closest('.ahora-hist')) { e.stopPropagation(); return; } if (e.target.closest('.bplay')) { e.stopPropagation(); accionPlayer('pp').then(pintarAhoraInicio); return; } abrirAhora(); };
+    if (e.target.closest('.bplay')) { e.stopPropagation(); accionPlayer('pp').then(pintarAhoraInicio); return; } abrirAhora(); };
 }
 
 
@@ -6467,7 +6449,6 @@ function pintarNP(todo) {
     '<div class="ctl"><button data-p="shuffle" class="' + (s.shuffle ? 'on' : '') + '">' + ic('aleat') + '</button><button data-p="ant">' + ic('ant') + '</button><button data-p="pp" class="pp">' + ic(s.playing ? 'pausa' : 'play') + '</button><button data-p="sig">' + ic('sig') + '</button><button data-p="repeat" class="' + (s.repeat && s.repeat !== 'off' ? 'on' : '') + '">' + ic('repetir') + '</button></div>' +
     '<div class="acc"><button data-a="letra"' + (NPL.on ? ' class="on"' : '') + '>' + ic('lista') + 'Letra</button><button data-a="anadir">' + ic('plus') + 'Playlist</button><button data-a="etq">' + ic('etiqueta') + 'Etiquetar</button>' + (artDe(s.p) ? '<button data-a="seguir"' + (sigoA(artDe(s.p).id) ? ' class="on"' : '') + '>' + ic('persona') + (sigoA(artDe(s.p).id) ? 'Siguiendo' : 'Seguir') + '</button>' : '') + '<button data-a="disp">' + ic('movil') + 'Aparatos</button></div>' +
     (s.vol != null ? '<div class="vol">' + ic('altavoz') + '<input type="range" id="npVol" min="0" max="100" value="' + s.vol + '"></div>' : '') + '</div>';
-  pintarHistNP(el, s);
   el.querySelector('#npX').onclick = cerrarAhora;
   if (NPL.on) { engancharLetra(); marcarLetra(true); }
   el.querySelector('#npMas').onclick = () => { const f0 = S.fuente; S.fuente = S.fuente || { kind: 'suelta', name: '', pistas: [s.p] }; hojaPista(s.p); if (!f0) S.fuente = null; };
@@ -6492,15 +6473,6 @@ function pintarNP(todo) {
   };
 }
 setInterval(() => { if ($('#np') && document.visibilityState === 'visible') pintarNP(false); }, 1000);
-function pintarHistNP(el, s) {
-  historiasDe(s.p).then(l => {
-    if (el._uri !== s.uri || !l.length) return;
-    const x = el.querySelector('.in'); if (!x || x.querySelector('.np-hist')) return;
-    x.insertAdjacentHTML('beforeend', '<div class="np-hist"><div class="nh-eti">' + ic('libro') + 'La historia de esta canción</div>' +
-      l.slice(0, 2).map(y => '<a href="' + enlaceHist(y) + '"><b>' + esc(y.h.titulo) + ' · ' + esc(y.i.a) + '</b>' + (y.i.n ? '<span>' + esc(y.i.n) + '</span>' : '') + '</a>').join('') +
-      (l.length > 2 ? '<p>Sale en ' + l.length + ' historias.</p>' : '') + '</div>');
-  }).catch(() => {});
-}
 /* ---- Letras (lrclib.net: gratis, sin clave y sin gastar nada de Spotify) ----
    Se guardan en el aparato: una cancion solo se pide una vez. */
 const NPL = { on: !!PREFS.letraOn, uri: '', d: null, act: -1, toca: 0 };
@@ -9355,185 +9327,15 @@ function hojaFaltan(l) {
 }
 
 /* ============================================================
-   LO QUE TE FALTA
-   Cruza tus Me gusta con las Historias de la música (la web hermana,
-   hecha a mano): en las historias que ya te gustan, las canciones clave
-   que aún no tienes, por año. Spotify recomienda por algoritmo; esto sale
-   de listas elegidas una a una. No gasta cupo hasta crear la playlist.
-   ============================================================ */
-const normF = t => fold(String(t || '').replace(/\s[-–]\s.*$/, '').replace(/[([].*?[)\]]/g, ''))
-  .replace(/[^a-z0-9\u0400-\u04ff\u1100-\u11ff\u3040-\u30ff\u3130-\u318f\u4e00-\u9fff\uac00-\ud7af ]+/g, ' ').replace(/\s+/g, ' ').trim();
-const clavesArtF = i => String(i.art).split(/\s*(?:&|,|\by\b|\band\b|\bvs\.?|\bfeat\.?|\bcon\b)\s*/i).concat(i.alias || [])
-  .map(normF).filter(Boolean).map(p => p.split(' ').filter(w => w.length > 1).pop() || p);
-// Todas las historias, en corto. Se guardan y solo se vuelven a leer cuando cambian en la web
-async function todasHistorias(callado) {
-  const html = await (await fetch('historias.html', { cache: 'no-cache' })).text();
-  const srcs = [...html.matchAll(/<script src="(historias\/datos\/[^"]+)"/g)].map(x => x[1]);
-  if (!srcs.length) throw new Error('No encuentro las Historias de la música');
-  const v = 'v2|' + srcs.length + '|' + (srcs[0].split('?v=')[1] || '');
-  const c = await cacheLeer('historiasTodas');
-  if (c && c.v === v) return c.H;
-  const H = [];
-  for (let i = 0; i < srcs.length; i += 24) {
-    if (!callado) progreso('Leyendo las Historias de la música', i, srcs.length);
-    const txts = await Promise.all(srcs.slice(i, i + 24).map(u => fetch(u).then(r => r.ok ? r.text() : '').catch(() => '')));
-    for (const t of txts) { if (!t) continue; const w = { HISTORIAS: [] }; try { new Function('window', 'HISTORIAS', t)(w, w.HISTORIAS); H.push(...w.HISTORIAS); } catch (e) {} }
-  }
-  if (!callado) progreso(null);
-  // la cara de cada pieza, con las caras ordenadas por año como en la web (para enlazar a #h/id/cara)
-  const corto = H.map(h => {
-    const caps = h.capitulos.map((cp, n) => [cp, n]).sort((a, b) => Math.min(...a[0].items.map(i => i.a)) - Math.min(...b[0].items.map(i => i.a)) || a[1] - b[1]).map(x => x[0]);
-    return { id: h.id, titulo: h.titulo, familia: h.familia, color: h.color, ranking: !!h.ranking,
-      items: caps.flatMap((cp, k) => cp.items.filter(i => i.tipo !== 'hito').map(i => ({ a: i.a, art: i.art, t: i.t, tipo: i.tipo || '', alias: i.alias || null, n: i.n || '', k: h.ranking ? 0 : k + 1 }))) };
-  });
-  cachePoner('historiasTodas', { v, H: corto });
-  return corto;
-}
-const FT = { n: 15, orden: 'descubrir', fam: '', q: '', abiertas: new Set(), toda: '' };
-/* en qué historias sale una canción (para el reproductor y el inicio) */
-let _ixHist = null;
-async function historiasDe(p) {
-  if (!p || !p.title) return [];
-  if (!_ixHist) {
-    _ixHist = (async () => { const m = new Map(); for (const h of await todasHistorias(true)) for (const i of h.items) { const k = normF(i.t); (m.get(k) || m.set(k, []).get(k)).push({ h, i }); } return m; })();
-    _ixHist.catch(() => { _ixHist = null; });
-  }
-  const m = await _ixHist, l = m.get(normF(p.title)) || [];
-  const a = ' ' + normF((p.artists || []).map(x => x.name).join(' ')) + ' ';
-  const vistas = new Set();
-  return l.filter(x => clavesArtF(x.i).some(k => a.indexOf(' ' + k + ' ') >= 0)).filter(x => !vistas.has(x.h.id) && vistas.add(x.h.id))
-    .sort((x, y) => (x.h.ranking ? 1 : 0) - (y.h.ranking ? 1 : 0) || (y.i.n || '').length - (x.i.n || '').length);
-}
-const enlaceHist = x => 'historias.html#h/' + encodeURIComponent(x.h.id) + (x.i.k ? '/' + x.i.k : '');
-async function vFalta(m) {
-  cargando(m);
-  let HS, ps;
-  try { [HS, ps] = await Promise.all([todasHistorias(), musicaHistoria()]); } catch (e) { progreso(null); return fallo(m, e); }
-  const vivo = () => S.tab === 'falta' && !S.vista;
-  if (!vivo()) return;
-  if (!ps.length) { m.innerHTML = '<div class="vacio">Para saber qué te falta tengo que leer tus Me gusta una vez en este aparato.<br><br><button class="btn pri" id="ftIni">Ir a Inicio a leerlos</button></div>'; $('#ftIni').onclick = () => irATab('inicio'); return; }
-  const tiene = tienesDe(ps), kI = i => i.art + '|' + i.t;
-  let quit; try { quit = new Set(JSON.parse(localStorage.getItem('historias_quitadas_v1') || '[]')); } catch (e) { quit = new Set(); }
-  const res = [];
-  for (const h of HS) {
-    const l = h.items.filter(i => !quit.has(h.id + '|' + i.art + '|' + i.t)).map((i, n) => [i, n]).sort((x, y) => x[0].a - y[0].a || x[1] - y[1]).map(x => x[0]);
-    const no = l.filter(i => !tiene(i)), si = l.length - no.length;
-    if (si >= 3 && no.length) res.push({ h, si, n: l.length, no });
-  }
-  const NO = () => new Set(PREFS.faltaNo || []);
-  const vis = (x, no) => x.no.filter(i => !no.has(kI(i)));
-  // «para descubrir»: géneros que te gustan (muchas tuyas) y con mucho por conocer
-  const orden = { descubrir: (x, y) => Math.sqrt(y.si) * y.no.length / y.n - Math.sqrt(x.si) * x.no.length / x.n, avance: (x, y) => y.si / y.n - x.si / x.n || y.si - x.si, mas: (x, y) => y.si - x.si || y.si / y.n - x.si / x.n };
-  res.sort(orden.descubrir);
-  { const no = NO(), r2 = res.filter(x => vis(x, no).length); cachePoner('faltaRes', { at: Date.now(), total: r2.length, l: r2.slice(0, 6).map(x => ({ id: x.h.id, titulo: x.h.titulo, color: x.h.color, si: x.si, n: x.n })) }); }
-  const fams = []; { const c = new Map(); for (const x of res) if (x.h.familia) c.set(x.h.familia, (c.get(x.h.familia) || 0) + 1); fams.push(...[...c.entries()].sort((x, y) => y[1] - x[1]).map(x => x[0])); }
-  if (FT.fam && fams.indexOf(FT.fam) < 0) FT.fam = '';
-  m.innerHTML = '<div class="ft-top" id="ftTop"></div>' +
-    '<input class="field ft-q" id="ftQ" type="search" placeholder="Busca una historia, una canción o un artista" value="' + esc(FT.q) + '" autocomplete="off">' +
-    '<div class="chips ft-ch" id="ftF"><button class="chip" data-f="">Todas</button>' + fams.map(f => '<button class="chip" data-f="' + esc(f) + '">' + esc(f) + '</button>').join('') + '</div>' +
-    '<div class="chips ft-ch" id="ftO">' + [['descubrir', 'Para descubrir'], ['avance', 'Casi completas'], ['mas', 'Donde más tienes']].map(o => '<button class="chip" data-o="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>' +
-    '<div id="ftL"></div><div id="ftPie"></div>';
-  const IT = new Map(), VISTAS = new Map();
-  const fila = (x, i) => {
-    const k = x.h.id + '|' + kI(i), abierta = FT.toda === k; IT.set(k, { x, i });
-    return '<li class="ft-i' + (abierta ? ' abierta' : '') + '"><button class="ft-ib" data-it="' + esc(k) + '" aria-expanded="' + abierta + '"><span class="ft-a">' + esc(anyoTxt(i.a)) + '</span><span class="ft-tt"><b>' + esc(i.t) + '</b> · ' + esc(i.art) + (i.tipo === 'disco' ? ' (disco)' : '') + '</span></button>' +
-      (abierta ? '<div class="ft-det">' + (i.n ? '<p>' + esc(i.n) + '</p>' : '') + '<div class="btnrow"><a class="btn pri sm" target="_blank" rel="noopener" href="https://open.spotify.com/search/' + encodeURIComponent(i.t + ' ' + i.art) + '">' + ic('play') + 'Escuchar en Spotify</a>' +
-        '<button class="btn sm" data-no="' + esc(kI(i)) + '">' + ic('equis') + 'No me interesa</button></div></div>' : '') + '</li>';
-  };
-  const pintarLista = () => {
-    IT.clear(); VISTAS.clear();
-    const no = NO(), q = fold(FT.q.trim());
-    let l = res.map(x => ({ x, items: vis(x, no) })).filter(o => o.items.length && (!FT.fam || o.x.h.familia === FT.fam));
-    if (q) l = l.map(o => fold(o.x.h.titulo).indexOf(q) >= 0 ? o : { x: o.x, items: o.items.filter(i => fold(i.t + ' ' + i.art).indexOf(q) >= 0), busca: true }).filter(o => o.items.length);
-    if (FT.orden !== 'descubrir') l.sort((p, r) => orden[FT.orden](p.x, r.x));
-    const unicas = new Set(); for (const o of l) for (const i of o.items) unicas.add(normF(i.t) + '|' + normF(i.art));
-    const total = unicas.size;
-    $('#ftTop').innerHTML = '<div class="ft-big">' + n$(total) + '</div><div><b>' + (total === 1 ? 'canción clave que aún no tienes' : 'canciones clave que aún no tienes') + '</b><span>en ' + n$(l.length) + (l.length === 1 ? ' historia' : ' historias') + '. Cuentan como tuyas las ' + n$(ps.length) + ' que has tenido alguna vez en Me gusta.</span></div>';
-    m.querySelectorAll('#ftF [data-f]').forEach(c => c.classList.toggle('on', c.dataset.f === FT.fam));
-    m.querySelectorAll('#ftO [data-o]').forEach(c => c.classList.toggle('on', c.dataset.o === FT.orden));
-    const card = o => {
-      VISTAS.set(o.x.h.id, o.items);
-      const x = o.x, pct = Math.round(100 * x.si / x.n), todas = FT.abiertas.has(x.h.id) || o.busca, its = todas ? o.items : o.items.slice(0, 5);
-      return '<div class="card ft"><div class="ft-cab"><i class="pto" style="background:' + esc(x.h.color || 'var(--fg-mute)') + '"></i><div class="ft-txt"><b>' + esc(x.h.titulo) + '</b>' +
-        '<span class="tiny soft">Tienes ' + n$(x.si) + ' de ' + n$(x.n) + ' · te ' + (o.items.length === 1 ? 'falta 1' : 'faltan ' + n$(o.items.length)) + '</span></div><span class="ft-pct">' + pct + '%</span></div>' +
-        '<span class="ft-barra"><i style="width:' + pct + '%"></i></span>' +
-        '<ol class="ft-lista">' + its.map(i => fila(x, i)).join('') + '</ol>' +
-        (o.items.length > 5 && !o.busca ? '<button class="btn sm ft-ver" data-ver="' + esc(x.h.id) + '">' + (todas ? 'Ver menos' : 'Ver las ' + n$(o.items.length)) + '</button>' : '') +
-        '<div class="btnrow"><button class="btn pri sm" data-crear="' + esc(x.h.id) + '">' + ic('plus') + (o.items.length === 1 ? 'Añadirla a una playlist' : 'Playlist con las ' + n$(o.items.length)) + '</button>' +
-        '<a class="btn sm" href="historias.html#h/' + encodeURIComponent(x.h.id) + '">Ver la historia</a></div></div>';
-    };
-    $('#ftL').innerHTML = l.length ? '<div class="ft-rejilla">' + l.slice(0, FT.n).map(card).join('') + '</div>' + (l.length > FT.n ? '<div style="text-align:center;margin-top:14px"><button class="btn" id="ftMas">Ver más historias</button></div>' : '')
-      : '<div class="vacio">' + (q || FT.fam ? 'Nada con ese filtro.' : 'Ya tienes todas las canciones clave de tus historias.') + '</div>';
-    $('#ftPie').innerHTML = no.size ? '<div class="ayuda tm-sin"><span>' + (no.size === 1 ? 'Una canción descartada' : n$(no.size) + ' canciones descartadas') + ' con «No me interesa». ' + (no.size === 1 ? 'No vuelve a salir.</span><button class="btn sm" id="ftRec">Recuperarla</button>' : 'No vuelven a salir.</span><button class="btn sm" id="ftRec">Recuperarlas</button>') + '</div>' : '';
-  };
-  $('#ftQ').oninput = () => { clearTimeout(FT._t); FT._t = setTimeout(() => { if (!vivo() || !$('#ftQ')) return; FT.q = $('#ftQ').value; FT.n = 15; pintarLista(); }, 160); };
-  m.onclick = e => {
-    const f = e.target.closest('#ftF [data-f]'); if (f) { FT.fam = f.dataset.f; FT.n = 15; return pintarLista(); }
-    const o = e.target.closest('#ftO [data-o]'); if (o) { FT.orden = o.dataset.o; FT.n = 15; return pintarLista(); }
-    if (e.target.closest('#ftMas')) { FT.n += 15; return pintarLista(); }
-    if (e.target.closest('#ftRec')) { PREFS.faltaNo = []; guardarPrefs(); toast('Recuperadas'); return pintarLista(); }
-    const it = e.target.closest('[data-it]'); if (it) { FT.toda = FT.toda === it.dataset.it ? '' : it.dataset.it; return pintarLista(); }
-    const nx = e.target.closest('[data-no]'); if (nx) { PREFS.faltaNo = Array.from(new Set((PREFS.faltaNo || []).concat(nx.dataset.no))).slice(-3000); guardarPrefs(); FT.toda = ''; toast('No volverá a salir'); return pintarLista(); }
-    const v = e.target.closest('[data-ver]'); if (v) { const id = v.dataset.ver; if (FT.abiertas.has(id)) FT.abiertas.delete(id); else FT.abiertas.add(id); return pintarLista(); }
-    const b = e.target.closest('[data-crear]'); if (!b) return;
-    const x = res.find(r => r.h.id === b.dataset.crear); if (!x) return;
-    crearDesdeHistoria(x.h.id, { solo: new Set((VISTAS.get(x.h.id) || vis(x, NO())).map(kI)), titulo: 'Lo que me falta · ' + x.h.titulo });
-  };
-  pintarLista();
-}
-
-/* ¿tienes esta pieza de una historia? (por título o disco y artista) */
-function tienesDe(ps) {
-  const tit = new Map(), alb = new Map();
-  const meter = (mp, k, a) => { if (!k) return; (mp.get(k) || mp.set(k, []).get(k)).push(a); };
-  for (const p of ps) { const a = normF((p.artists || []).map(x => x.name).join(' ')); meter(tit, normF(p.title), a); meter(alb, normF(p.album), a); }
-  return i => { const arts = (i.tipo === 'disco' ? alb : tit).get(normF(i.t)); if (!arts) return false; const ks = clavesArtF(i); return arts.some(a => ks.some(k => (' ' + a + ' ').indexOf(' ' + k + ' ') >= 0)); };
-}
-const anyoTxt = a => a < 0 ? -a + ' a. C.' : a < 1000 ? 'año ' + a : String(a);
-
-/* ============================================================
-   LA CANCIÓN DE HOY: una pieza de tus historias que aún no tienes,
-   de un género del que ya tienes canciones, con su porqué.
-   Cambia cada día; «Otra» saca más. No gasta cupo.
-   ============================================================ */
-async function pintarCancionDia(vivo) {
-  const el = $('#inCdia'); if (!el) return;
-  const [HS, ps] = await Promise.all([todasHistorias(true), musicaHistoria()]);
-  if (!ps.length || !vivo()) return;
-  const no0 = new Set(PREFS.faltaNo || []), tiene = tienesDe(ps), cand = [], vistos = new Set();
-  for (const h of HS) {
-    let si = 0; const no = [];
-    for (const i of h.items) { if (i.tipo === 'disco') continue; if (tiene(i)) si++; else if ((i.n || '').length > 40) no.push(i); }
-    if (si < 3) continue;
-    for (const i of no) { const k = normF(i.t) + '|' + normF(i.art); if (!vistos.has(k) && !no0.has(i.art + '|' + i.t)) { vistos.add(k); cand.push({ h, i }); } }
-  }
-  if (!cand.length || !vivo()) return;
-  cand.sort((a, b) => (a.h.id + '|' + a.i.t) < (b.h.id + '|' + b.i.t) ? -1 : 1);
-  let sem = 0; for (const ch of claveDia(Date.now())) sem = (sem * 31 + ch.charCodeAt(0)) >>> 0;
-  let n = sem % cand.length;
-  const pintar = otra => {
-    const x = cand[n % cand.length];
-    el.innerHTML = '<section class="cdia"' + (x.h.color ? ' style="--hc:' + esc(x.h.color) + '"' : '') + '><div class="cdia-eti">' + (otra ? 'Otra para ti' : 'La canción de hoy') + '</div>' +
-      (x.i.a >= 1000 ? '<div class="cdia-a" aria-hidden="true">' + x.i.a + '</div>' : '') + '<h2>' + esc(x.i.t) + '</h2><div class="cdia-art">' + esc(x.i.art) + (x.i.a >= 1000 ? '' : ' · ' + esc(anyoTxt(x.i.a))) + '</div>' +
-      '<p>' + esc(x.i.n) + '</p><a class="cdia-h" href="' + enlaceHist(x) + '">' + ic('libro') + '<span class="nowrap">De «' + esc(x.h.titulo) + '»</span></a>' +
-      '<div class="btnrow"><a class="btn pri sm" target="_blank" rel="noopener" href="https://open.spotify.com/search/' + encodeURIComponent(x.i.t + ' ' + x.i.art) + '">' + ic('play') + 'Escuchar en Spotify</a>' +
-      (cand.length > 1 ? '<button class="btn sm" id="cdOtra">' + ic('aleat') + 'Otra</button>' : '') + '</div></section>';
-    if (cand.length > 1) $('#cdOtra').onclick = () => { n += 1 + Math.floor(Math.random() * (cand.length - 1)); pintar(true); };
-  };
-  pintar(false);
-}
-
-/* ============================================================
    TUS AÑOS (máquina del tiempo): tu música por el año en que salió
    (el real si ya se miró en MusicBrainz; si no, el de Spotify salvo
-   en reediciones) y lo que pasaba ese año en tus Historias de la
-   música. Todo de lo guardado: no gasta cupo.
+   en reediciones). Todo de lo guardado: no gasta cupo.
    ============================================================ */
 const TM = { y: 0, n: 12 };
 async function vTiempo(m) {
   cargando(m);
-  let ps, HS;
-  try { await etqAsegurar(); [ps, HS] = await Promise.all([musicaHistoria(), todasHistorias(true).catch(() => [])]); } catch (e) { return fallo(m, e); }
+  let ps;
+  try { await etqAsegurar(); ps = await musicaHistoria(); } catch (e) { return fallo(m, e); }
   const vivo = () => S.tab === 'tiempo' && !S.vista;
   if (!vivo()) return;
   if (!ps.length) { m.innerHTML = '<div class="vacio">Para viajar por tus años tengo que leer tus Me gusta una vez en este aparato.<br><br><button class="btn pri" id="tmIni">Ir a Inicio a leerlos</button></div>'; $('#tmIni').onclick = () => irATab('inicio'); return; }
@@ -9552,13 +9354,6 @@ async function vTiempo(m) {
   const t = p => typeof p.added === 'number' ? p.added : Date.parse(p.added) || 0;
   for (const l of por.values()) l.sort((x, y) => t(y) - t(x));
   const anyos = [...por.keys()].sort((x, y) => x - y), y0 = Math.floor(anyos[0] / 10) * 10;
-  // lo de las historias, por año y sin repetir (se queda la nota más larga)
-  const tiene = tienesDe(ps), hist = new Map();
-  for (const h of HS) for (const i of h.items) {
-    if (i.a < y0 || i.a > hoy) continue;
-    const k = normF(i.t) + '|' + normF(i.art), mp = hist.get(i.a) || hist.set(i.a, new Map()).get(i.a), ya = mp.get(k);
-    if (!ya || (i.n || '').length > (ya.i.n || '').length) mp.set(k, { h, i });
-  }
   const max = Math.max(...anyos.map(y => por.get(y).length));
   if (!TM.y || TM.y < y0 || TM.y > hoy) TM.y = anyos.reduce((x, y) => por.get(y).length > por.get(x).length ? y : x);
   let tira = '';
@@ -9567,30 +9362,24 @@ async function vTiempo(m) {
     tira += '<button class="tm-b" data-y="' + a + '" aria-label="' + a + ': ' + n + ' canciones"><i style="height:' + (n ? Math.max(5, Math.round(100 * Math.sqrt(n / max))) : 0) + '%"></i>' + (a % 10 === 0 ? '<span>' + a + '</span>' : '') + '</button>';
   }
   const decs = []; for (let d = y0; d <= hoy; d += 10) decs.push(d);
-  m.innerHTML = '<p class="soft" style="margin:-6px 0 12px;max-width:62ch">Todo lo que has tenido en Me gusta, por el año en que salió, y lo que pasaba ese año en tus Historias de la música. Toca una barra o una década.</p>' +
+  m.innerHTML = '<p class="soft" style="margin:-6px 0 12px;max-width:62ch">Todo lo que has tenido en Me gusta, por el año en que salió. Toca una barra o una década.</p>' +
     '<div class="chips tm-dec" id="tmD">' + decs.map(d => '<button class="chip" data-d="' + d + '">' + (d < 2000 ? 'Años ' + String(d).slice(2) : 'Años ' + d) + '</button>').join('') + '</div>' +
     '<div class="tm-tira" id="tmT">' + tira + '</div><div id="tmA"></div>' +
     (dud.length ? '<div class="ayuda tm-sin"><span>' + (dud.length === 1 ? 'Una canción' : n$(dud.length) + ' canciones') + ' sin año fiable (reediciones, recopilatorios…). Las miro en MusicBrainz sin gastar cupo de Spotify.</span><button class="btn sm" id="tmAn">Averiguarlo</button></div>' : '');
   const T = $('#tmT'), A = $('#tmA');
-  let mias = [], hs = [];
+  let mias = [];
   const pintar = centrar => {
     const y = TM.y;
     mias = por.get(y) || [];
-    hs = [...(hist.get(y) || new Map()).values()].map(x => Object.assign({ si: tiene(x.i) }, x)).sort((p, q) => (q.i.n || '').length - (p.i.n || '').length);
-    const tienesH = hs.filter(x => x.si).length;
     T.querySelectorAll('.tm-b').forEach(b => b.classList.toggle('on', +b.dataset.y === y));
     m.querySelectorAll('#tmD [data-d]').forEach(c => c.classList.toggle('on', y >= +c.dataset.d && y < +c.dataset.d + 10));
     const on = T.querySelector('.on');
     if (on && (centrar || on.offsetLeft < T.scrollLeft || on.offsetLeft > T.scrollLeft + T.clientWidth - 20)) T.scrollLeft = on.offsetLeft - T.clientWidth / 2;
     A.innerHTML = '<div class="tm-cab"><button class="btn ico" id="tmAnt" aria-label="Año anterior"' + (y <= y0 ? ' disabled' : '') + '>' + ic('atras') + '</button><div class="tm-y">' + y + '</div>' +
       '<button class="btn ico" id="tmSig" aria-label="Año siguiente"' + (y >= hoy ? ' disabled' : '') + '>' + ic('mover') + '</button>' +
-      '<div class="tm-res"><b>' + (mias.length ? (mias.length === 1 ? 'Una canción tuya' : n$(mias.length) + ' canciones tuyas') : 'Ninguna canción tuya') + '</b><span>' + (hs.length ? n$(hs.length) + ' en tus historias' + (tienesH ? ', ' + (tienesH === 1 ? 'tienes 1' : 'tienes ' + n$(tienesH)) : '') : 'Nada en tus historias') + '</span></div></div>' +
+      '<div class="tm-res"><b>' + (mias.length ? (mias.length === 1 ? 'Una canción tuya' : n$(mias.length) + ' canciones tuyas') : 'Ninguna canción tuya') + '</b></div></div>' +
       (mias.length ? '<div class="btnrow" style="margin-bottom:6px"><button class="btn pri sm" id="tmPon">' + ic('aleat') + 'Ponerlas en aleatorio</button><button class="btn sm" id="tmLis">' + ic('lista') + 'Ver como lista</button></div>' +
-        '<div class="fila-sec"><h3>Tus canciones de ' + y + '</h3></div><div class="carrusel" id="tmC">' + mias.slice(0, 20).map((p, i) => tarjetaMini(p.coverG || p.cover, p.title, nombresArtistas(p), 'data-i="' + i + '"')).join('') + '</div>' : '') +
-      (hs.length ? '<div class="fila-sec"><h3>Ese año, en tus historias</h3></div><ol class="tm-h">' + hs.slice(0, TM.n).map(x => '<li><a href="' + enlaceHist(x) + '"><i class="pto" style="background:' + esc(x.h.color || 'var(--fg-mute)') + '"></i>' +
-        '<span class="tm-ht"><b>' + esc(x.i.t) + '</b>' + (x.i.tipo === 'disco' ? ' (disco)' : '') + ' <span class="q">· ' + esc(x.i.art) + '</span><small>' + esc(x.h.titulo) + '</small>' + (x.i.n ? '<em>' + esc(x.i.n) + '</em>' : '') + '</span>' +
-        (x.si ? '<span class="tm-si">' + ic('check') + 'La tienes</span>' : '<span></span>') + '</a></li>').join('') + '</ol>' +
-        (hs.length > TM.n ? '<div style="text-align:center;margin-top:14px"><button class="btn" id="tmMas">Ver las ' + n$(hs.length) + '</button></div>' : '') : '');
+        '<div class="fila-sec"><h3>Tus canciones de ' + y + '</h3></div><div class="carrusel" id="tmC">' + mias.slice(0, 20).map((p, i) => tarjetaMini(p.coverG || p.cover, p.title, nombresArtistas(p), 'data-i="' + i + '"')).join('') + '</div>' : '');
   };
   const ir = a => { if (a < y0 || a > hoy) return; TM.y = a; TM.n = 12; pintar(false); };
   const abrirL = i => { const y = TM.y, l = mias; abrirFuente({ kind: 'lista', id: 'tm' + y, name: 'Tus canciones de ' + y, editable: false, meta: null, pistas: null }, async () => l); if (i != null) setTimeout(() => { const p = S.fuente && S.fuente.pistas && S.fuente.pistas[i]; if (p) hojaPista(p); }, 120); };
@@ -9601,7 +9390,6 @@ async function vTiempo(m) {
     if (e.target.closest('#tmSig')) return ir(TM.y + 1);
     if (e.target.closest('#tmPon')) { const l = mias.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } reproducir({ uris: l.slice(0, 100).map(p => p.uri) }); toast('Suenan tus canciones de ' + TM.y); return; }
     if (e.target.closest('#tmLis')) return abrirL(null);
-    if (e.target.closest('#tmMas')) { TM.n = hs.length; pintar(false); return; }
     if (e.target.closest('#tmAn')) return analizar();
     const c = e.target.closest('#tmC [data-i]'); if (c) abrirL(+c.dataset.i);
   };
@@ -10216,7 +10004,7 @@ async function vRescate(m) {
     if (u0) ponerFondo(u0);
     const a = anyo(p);
     Z.innerHTML = '<div class="rs-pila">' + (mazo[i + 1] ? portada(u1, 'atras') : '') + portada(u0, 'arriba') + '</div>' +
-      '<div class="rs-t"><h2>' + esc(p.title) + '</h2><p class="rs-a">' + esc(nombresArtistas(p)) + '</p><p class="rs-m">' + esc([p.album, a || ''].filter(Boolean).join(' · ')) + '</p><p class="rs-h" id="rsH"></p></div>' +
+      '<div class="rs-t"><h2>' + esc(p.title) + '</h2><p class="rs-a">' + esc(nombresArtistas(p)) + '</p><p class="rs-m">' + esc([p.album, a || ''].filter(Boolean).join(' · ')) + '</p></div>' +
       '<div class="rs-b"><button class="rs-g no" id="rsNo" aria-label="No la quiero">' + ic('equis') + '</button><button class="rs-g oir" id="rsOir" aria-label="Escuchar">' + ic('play') + '</button><button class="rs-g si" id="rsSi" aria-label="Me gusta">' + ic('corazon') + '</button></div>' +
       '<div class="rs-p"><button class="chip" id="rsDes"' + (hechas.length ? '' : ' disabled') + '>' + ic('deshacer') + 'Deshacer</button><button class="chip" id="rsLu">Luego</button><label class="rs-auto"><input type="checkbox" id="rsAu"' + (PREFS.resAuto ? ' checked' : '') + '> Que suene sola</label></div>' +
       '<p class="rs-c2">' + (PREFS.rescate.n ? 'Hoy has recuperado ' + n$(PREFS.rescate.n) + ' · ' : '') + 'quedan ' + n$(mazo.length - i) + '</p>';
@@ -10224,7 +10012,6 @@ async function vRescate(m) {
     $('#rsOir').onclick = () => reproducir({ uris: [p.uri] });
     $('#rsAu').onchange = e => { PREFS.resAuto = e.target.checked; guardarPrefs(); if (PREFS.resAuto) reproducir({ uris: [p.uri] }); };
     arrastre(Z.querySelector('.rs-c.arriba'));
-    historiasDe(p).then(l => { const n = $('#rsH'); if (n && mazo[i] === p && l.length && l[0].i.n) n.textContent = l[0].i.n; }).catch(() => {});
   };
   /* la decisión: 1 vuelve a Me gusta, -1 no sale más, 0 luego. Siempre sobre la canción que estabas viendo */
   const anotar = (uri, poner) => {
@@ -12136,133 +11923,6 @@ function confirmar(titulo, boton, texto) {
 }
 
 /* ============================================================
-   HISTORIAS DE LA MÚSICA → playlist en Spotify
-   historias.html abre mando.html?historia=<id>; aquí se carga
-   historias/datos/<id>.js, se busca cada pieza (una búsqueda por
-   pieza, guardada para no repetirla) y se crea la playlist en orden.
-   Lo hace la Fonoteca para usar su sesión, su ritmo y sus pausas.
-   ============================================================ */
-const K_HISTORIAS = 'fonoteca_historias_v1';
-const normH = s => fold(s).replace(/[^a-z0-9\u0400-\u04ff\u1100-\u11ff\u3040-\u30ff\u3130-\u318f\u4e00-\u9fff\uac00-\ud7af ]+/g, ' ').replace(/\s+/g, ' ').trim();
-/* la pista buena: algún artista coincide y el título se parece; entre las buenas, la de disco más antiguo */
-function elegirPista(items, i) {
-  /* i.alias: el nombre del artista en otro alfabeto (鄧麗君, Кино…), tal como sale en Spotify */
-  const partes = [i.art].concat(i.alias || []).join(' & ').split(/\s*(?:&|,|\by\b|\band\b|\bvs\.?|\bfeat\.?|\bcon\b)\s*/i).map(normH).filter(Boolean);
-  const claves = partes.map(p => p.split(' ').filter(w => w.length > 1).pop() || p);
-  const artOk = it => (it.artists || []).some(a => { const n = normH(a.name); return claves.some(k => n.split(' ').indexOf(k) >= 0 || n === k); });
-  const tw = normH(i.t).split(' ').filter(Boolean);
-  const titOk = it => {
-    if (i.q) return true;
-    const nw = normH(it.name).split(' ');
-    return tw.filter(w => nw.indexOf(w) >= 0).length >= Math.max(1, Math.ceil(tw.length / 2));
-  };
-  const buenas = (items || []).filter(it => it && artOk(it) && titOk(it));
-  buenas.sort((a, b) => String((a.album || {}).release_date || '9').localeCompare(String((b.album || {}).release_date || '9')));
-  return buenas[0] || null;
-}
-function cargarHistoria(id) {
-  return new Promise((ok, mal) => {
-    if (!/^[a-z0-9-]+$/.test(id)) return mal(new Error('Historia desconocida'));
-    window.HISTORIAS = [];
-    const s = document.createElement('script');
-    s.src = 'historias/datos/' + id + '.js?v=' + Date.now();
-    s.onload = () => { const h = (window.HISTORIAS || []).find(x => x.id === id); h ? ok(h) : mal(new Error('Historia desconocida')); };
-    s.onerror = () => mal(new Error('No se pudo cargar la historia'));
-    document.head.append(s);
-  });
-}
-async function buscarPiezaH(i, cache) {
-  const k = (i.tipo === 'disco' ? 'd|' : 't|') + normH(i.art) + '|' + normH(i.t);
-  if (cache[k] !== undefined) return cache[k];
-  let r = null;
-  if (i.tipo === 'disco') {
-    const d = await sp('/search?type=album&limit=10&q=' + encodeURIComponent(i.q || 'album:"' + i.t + '" artist:"' + i.art + '"'));
-    const al = ((d.albums || {}).items || []).map(a => Object.assign({ album: a }, a));
-    const a = elegirPista(al, i);
-    if (a) {
-      const tr = await sp('/albums/' + a.id + '/tracks?limit=50');
-      const uris = (tr.items || []).map(x => x.uri).filter(Boolean);
-      if (uris.length) r = { disco: true, uris: uris, nombre: a.name, artistas: a.artists.map(x => x.name).join(', '), anyo: String(a.release_date || '').slice(0, 4) };
-    }
-  } else {
-    let d = await sp('/search?type=track&limit=10&q=' + encodeURIComponent(i.q || 'track:"' + i.t + '" artist:"' + i.art + '"'));
-    let p = elegirPista((d.tracks || {}).items, i);
-    if (!p && !i.q) {
-      d = await sp('/search?type=track&limit=10&q=' + encodeURIComponent(i.t + ' ' + i.art));
-      p = elegirPista((d.tracks || {}).items, i);
-    }
-    if (p) r = { uris: [p.uri], nombre: p.name, artistas: p.artists.map(x => x.name).join(', '), anyo: String((p.album || {}).release_date || '').slice(0, 4) };
-  }
-  cache[k] = r;
-  escribir(K_HISTORIAS, cache);
-  return r;
-}
-async function crearDesdeHistoria(id, op) {
-  const c = cred();
-  if (!c || !c.refreshToken) { toast('Conecta primero la Fonoteca con Spotify y vuelve a darle al botón en Historias', null, 7000); return; }
-  let h;
-  try { h = await cargarHistoria(id); } catch (e) { toast(e.message); return; }
-  if (op && op.titulo) h = Object.assign({}, h, { titulo: op.titulo });
-  // Las canciones quitadas en Historias (misma clave que allí: id|artista|título) no se buscan
-  let quitadas; try { quitadas = new Set(JSON.parse(localStorage.getItem('historias_quitadas_v1') || '[]')); } catch (e) { quitadas = new Set(); }
-  const piezas = h.capitulos.flatMap(cp => cp.items).filter(i => i.tipo !== 'hito' && !quitadas.has(h.id + '|' + i.art + '|' + i.t) && (!op || !op.solo || op.solo.has(i.art + '|' + i.t)))
-    .map((i, n) => [i, n]).sort((a, b) => a[0].a - b[0].a || a[1] - b[1]).map(x => x[0]); // por año, como la web
-  const cache = leer(K_HISTORIAS, {});
-  const faltan = piezas.filter(i => cache[(i.tipo === 'disco' ? 'd|' : 't|') + normH(i.art) + '|' + normH(i.t)] === undefined).length;
-  hoja('<h2>' + esc(h.titulo) + '</h2><p class="soft">' + piezas.length + ' piezas en orden cronológico. ' +
-    (faltan ? 'Hay que buscar ' + faltan + ' en Spotify (una petición cada una, y las encontradas se recuerdan).' : 'Ya están todas buscadas: no gasta búsquedas.') + '</p>' +
-    '<div class="btnrow" style="margin-top:14px"><button class="btn" id="hNo" style="flex:1">Ahora no</button><button class="btn pri" id="hSi" style="flex:1">Buscar canciones</button></div>', hh => {
-      hh.querySelector('#hNo').onclick = () => cerrarHoja();
-      hh.querySelector('#hSi').onclick = async () => {
-        cerrarHoja(true);
-        if (faltan && !(await avisoCoste(faltan * 1.3 | 0, 'Buscar las canciones de «' + h.titulo + '»'))) return;
-        _parar = false;
-        const res = [];
-        try {
-          for (let n = 0; n < piezas.length; n++) {
-            progreso('Buscando «' + piezas[n].t + '»', n, piezas.length);
-            res.push({ i: piezas[n], r: await buscarPiezaH(piezas[n], cache) });
-          }
-        } catch (e) { progreso(null); toast(e.message === 'DETENIDO' ? 'Detenido: lo encontrado queda guardado' : explicarError(e), null, 6000); return; }
-        progreso(null);
-        revisarHistoria(h, res);
-      };
-    });
-}
-function revisarHistoria(h, res) {
-  const ok = res.filter(x => x.r).length;
-  hoja('<h2>' + esc(h.titulo) + '</h2><p class="soft">Encontradas ' + ok + ' de ' + res.length + '. Desmarca las que no sean la buena.</p>' +
-    '<label class="tiny soft" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="hDisc"> Discos enteros (si no, solo su primera canción)</label>' +
-    '<div id="hLista" style="max-height:52vh;overflow:auto;margin:6px -4px">' + res.map((x, n) => x.r
-      ? '<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 4px"><input type="checkbox" data-n="' + n + '" checked style="margin-top:3px">' +
-        '<span><b>' + esc(x.i.a) + '</b> · ' + esc(x.r.nombre) + (x.r.disco ? ' <span class="tiny mute">(disco, ' + x.r.uris.length + ')</span>' : '') +
-        '<br><span class="tiny mute">' + esc(x.r.artistas) + (x.r.anyo ? ' · ' + x.r.anyo : '') + '</span></span></label>'
-      : '<div style="display:flex;gap:10px;padding:7px 4px;opacity:.6"><span style="width:13px;text-align:center">✗</span><span><b>' + esc(x.i.a) + '</b> · ' + esc(x.i.art) + ' — ' + esc(x.i.t) +
-        '<br><span class="tiny mute">No está en Spotify o no la encuentro con seguridad</span></span></div>').join('') + '</div>' +
-    '<div class="btnrow" style="margin-top:14px"><button class="btn" id="hNo" style="flex:1">Cancelar</button><button class="btn pri" id="hSi" style="flex:1"' + (ok ? '' : ' disabled') + '>Crear la playlist</button></div>', hh => {
-      hh.querySelector('#hNo').onclick = () => cerrarHoja();
-      hh.querySelector('#hSi').onclick = async () => {
-        const enteros = hh.querySelector('#hDisc').checked;
-        const uris = [];
-        hh.querySelectorAll('#hLista input:checked').forEach(cb => { const r = res[+cb.dataset.n].r; (enteros ? r.uris : r.uris.slice(0, 1)).forEach(u => { if (uris.indexOf(u) < 0) uris.push(u); }); });
-        if (!uris.length) return;
-        cerrarHoja(true);
-        if (COLA.length || esperaPendiente() > 0) { toast('Spotify está en pausa o hay cambios en cola: vuelve a darle en un rato. Lo buscado queda guardado.', null, 7000); return; }
-        _sinCola = true;
-        try {
-          progreso('Creando «' + h.titulo + '»', 0, uris.length);
-          const pl = await crearPlaylist(h.titulo, 'Historias de la música · ' + h.periodo + ' · en orden cronológico', false);
-          await plAnadir(pl.id, uris, null, 'Añadiendo canciones');
-          progreso(null);
-          const url = (pl.external_urls || {}).spotify || 'https://open.spotify.com/playlist/' + pl.id;
-          toast('Creada «' + h.titulo + '» con ' + uris.length + ' canciones', { txt: 'Abrir', fn: () => open(url, '_blank') }, 12000);
-        } catch (e) { progreso(null); toast(explicarError(e), null, 7000); }
-        finally { _sinCola = false; }
-      };
-    });
-}
-
-/* ============================================================
    ARRANQUE
    ============================================================ */
 $('#bRecargar').innerHTML = ic('recargar');
@@ -12284,13 +11944,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 window.addEventListener('unhandledrejection', e => apuntarFallo(e.reason, 'sin capturar'));
 (async () => {
   if (await alVolverDeSpotify()) return;
-  const qsA = new URLSearchParams(location.search), pideHistoria = qsA.get('historia'), pideTab = qsA.get('ir');
-  if (pideHistoria || pideTab) history.replaceState({}, '', location.pathname);
+  const qsA = new URLSearchParams(location.search), pideTab = qsA.get('ir');
+  if (pideTab) history.replaceState({}, '', location.pathname);
   pintarFreno();
   // enlace directo a un apartado: mando.html?ir=playlists
   if (pideTab && TABS.some(t => t.id === pideTab && !t.url)) S.tab = pideTab;
   render();
-  if (pideHistoria) setTimeout(() => crearDesdeHistoria(pideHistoria), 400);
   if (esperaPendiente() === 0) leerReproductor();
   setTimeout(procesarCola, 4000);
   /* el archivo del historial, si se quedó a medias, sigue solo */
