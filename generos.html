@@ -190,12 +190,17 @@
 
   .empezar { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
   .empezar li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: .5px solid var(--line); font-size: 16px; line-height: 1.4; }
+  .empezar a { flex: 1; display: flex; gap: 12px; align-items: center; justify-content: space-between; color: inherit; text-decoration: none; }
+  .empezar a .bt-sp { width: 32px; height: 32px; }
+  .empezar a .bt-sp svg { width: 16px; height: 16px; }
+  .empezar a:active { opacity: .6; }
   .empezar li:last-child { border-bottom: 0; }
   .empezar li::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; background: radial-gradient(circle, var(--bg) 0 18%, var(--a) 20% 44%, #17171b 46%); }
 
   .gente { display: flex; flex-wrap: wrap; gap: 6px; }
-  .gente span { background: var(--surface); border-radius: 99px; padding: 6px 12px; font-size: 14.5px; font-weight: 500; }
-  .gente.hoy span { background: color-mix(in srgb, var(--a) 18%, var(--surface)); }
+  .gente a { color: inherit; text-decoration: none; }
+  .gente span, .gente a { background: var(--surface); border-radius: 99px; padding: 6px 12px; font-size: 14.5px; font-weight: 500; }
+  .gente.hoy span, .gente.hoy a { background: color-mix(in srgb, var(--a) 18%, var(--surface)); }
   .sub { font-size: 14px; color: var(--fg-mute); margin: 14px 0 8px; }
   .sub:first-of-type { margin-top: 0; }
 
@@ -429,7 +434,7 @@ function conexiones(g) {
     const ro = reNombre(o);
     if ((ro && ro.test(mio)) || (re && re.test(textoDe(o)))) out.push(o);
   });
-  return out.sort((a, b) => (a.f === g.f) - (b.f === g.f) || b.s - a.s).slice(0, 14);
+  return out.sort((a, b) => (a.f === g.f) - (b.f === g.f) || b.s - a.s);
 }
 const chipG = o => '<a class="chip" href="#' + o.sl + '">' + pt(o.f) + esc(o.n) + '</a>';
 const cur = s => esc(s).replace(/\*([^*<]+)\*/g, '<i>$1</i>');
@@ -463,12 +468,12 @@ function pagina(g) {
     hero + origen +
     (g.h ? '<section class="sec"><h2>De dónde viene</h2><p>' + cur(g.h) + '</p></section>' : '') +
     canc +
-    (g.t ? '<section class="sec"><h2>Para empezar</h2><ul class="empezar">' + g.t.split(' · ').map(x => '<li>' + cur(x) + '</li>').join('') + '</ul></section>' : '') +
+    (g.t ? '<section class="sec"><h2>Para empezar</h2><ul class="empezar">' + g.t.split(' · ').map(x => '<li><a href="' + buscaSpotify(x.replace(/["“”*]/g, '').replace(/\(([^)]*?)(, \d{4})?\)/, '$1')) + '" target="_blank" rel="noopener"><span>' + cur(x) + '</span><span class="bt-sp" aria-hidden="true">' + SPOT + '</span></a></li>').join('') + '</ul></section>' : '') +
     (g.a || g.y ? '<section class="sec"><h2>Quién lo hizo grande</h2>' +
-      (g.a ? '<div class="sub">Los nombres clave</div><div class="gente">' + nombres(g.a).map(n => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') +
-      (g.y ? '<div class="sub">Quién lo mantiene vivo hoy</div><div class="gente hoy">' + nombres(g.y).map(n => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') + '</section>' : '') +
+      (g.a ? '<div class="sub">Los nombres clave</div><div class="gente">' + nombres(g.a).map(n => '<a href="' + buscaSpotify(n) + '" target="_blank" rel="noopener">' + esc(n) + '</a>').join('') + '</div>' : '') +
+      (g.y ? '<div class="sub">Quién lo mantiene vivo hoy</div><div class="gente hoy">' + nombres(g.y).map(n => '<a href="' + buscaSpotify(n) + '" target="_blank" rel="noopener">' + esc(n) + '</a>').join('') + '</div>' : '') + '</section>' : '') +
     (g.x ? '<div class="dato"><b>¿Sabías que…?</b>' + cur(g.x) + '</div>' : '') +
-    (con.length ? '<section class="sec"><h2>Conectado con</h2><div class="chips envuelve">' + con.map(chipG).join('') + '</div></section>' : '') +
+    (con.length ? '<section class="sec"><h2>Conectado con</h2>' + [['Géneros', o => FAM[o.f].g, 10], ['Discos', o => o.f === 'discos', 6], ['Lugares, sellos y más', o => !FAM[o.f].g && o.f !== 'discos', 8]].map(([t, f, n]) => { const l = con.filter(f).slice(0, n); return l.length ? '<div class="sub">' + t + '</div><div class="chips envuelve">' + l.map(chipG).join('') + '</div>' : ''; }).join('') + '</section>' : '') +
     (cerca.length ? '<section class="sec"><h2>Más de ' + esc(fam.n.charAt(0).toLowerCase() + fam.n.slice(1)) + '</h2><div class="chips envuelve">' + cerca.map(chipG).join('') + '</div></section>' : '') +
     '<nav class="pg-nav">' + (ant ? '<a href="#' + ant.sl + '">' + navA(ant) + '</a>' : '<span></span>') +
     (sig ? '<a class="der" href="#' + sig.sl + '">' + navA(sig) + '</a>' : '<span></span>') + '</nav>' +
