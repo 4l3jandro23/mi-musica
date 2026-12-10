@@ -1834,7 +1834,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-10b';
+const VERSION = '2026-12-10c';
 let _plvHecho = false;
 for (const t of [8000, 25000, 60000]) setTimeout(() => { if (!_plvHecho && S.me) { _plvHecho = true; plVistasDesdeCopias().catch(() => {}); } }, t);
 const CONECTAR = 'mando.html?conectar=mando';
@@ -12012,7 +12012,8 @@ if (/^#crearpl=/.test(location.hash)) {
     const ya = c && c.lista && c.lista.find(p => p && p.name === nombre);
     if (!await confirmar('Crear «' + nombre + '»', 'Crear', ids.length + ' canciones en una playlist nueva de Spotify.' + (ya ? ' Ojo: ya tienes una playlist con este nombre.' : ''))) return;
     try {
-      const d = await crearPlaylist(nombre, 'Canciones esenciales de la ficha de la Fonoteca', false);
+      const desc = (hp.get('d') || 'Canciones esenciales de la ficha de la Fonoteca').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 300);
+      const d = await crearPlaylist(nombre, desc, false);
       await plAnadir(d.id, ids.map(x => 'spotify:track:' + x));
       toast('Playlist creada: ' + ids.length + ' canciones', { txt: 'Abrir', fn: () => window.open('https://open.spotify.com/playlist/' + d.id, '_blank') }, 8000);
     } catch (e) { apuntarFallo(e, 'crear playlist de género'); toast('No se pudo crear: ' + (e.message || e)); }
