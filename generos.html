@@ -471,7 +471,8 @@ function pagina(g) {
     '<div class="c-a">' + esc(c.a) + '</div><p class="c-w">' + esc(c.w) + '</p>' +
     '<p class="c-x">' + esc(c.m) + (c.x ? '. ' + esc(c.x) : '') + '</p></div>' +
     '<div class="bts">' + (c.p ? '<button class="pre" data-p="' + esc(c.p) + '" aria-label="Escuchar 30 segundos">' + PLAY + '</button>' : '') + '<a class="bt-sp" href="' + esc(c.u) + '" target="_blank" rel="noopener" aria-label="Abrir ' + esc(c.t) + ' en Spotify">' + SPOT + '</a></div></li>';
-  const botonPl = (lista, nombre, desc, txt) => '<div class="acciones" style="margin-top:12px"><a class="play" href="mando.html#' + new URLSearchParams({ crearpl: nombre + ' (Fonoteca)', d: desc, t: lista.map(c => (c.u.match(/track\/(\w+)/) || [])[1]).filter(Boolean).join(',') }) + '">' + SPOT + txt + '</a></div>';
+  let plFichas = {}; try { plFichas = JSON.parse(localStorage.getItem('fono_pl_fichas')) || {}; } catch (e) {}
+  const botonPl = (lista, nombre, desc, txt) => '<div class="acciones" style="margin-top:12px"><a class="play" href="mando.html#' + new URLSearchParams({ crearpl: nombre + ' (Fonoteca)', d: desc, t: lista.map(c => (c.u.match(/track\/(\w+)/) || [])[1]).filter(Boolean).join(',') }) + '">' + SPOT + (plFichas[nombre + ' (Fonoteca)'] ? txt.replace(/^Crear playlist/, 'Actualizar playlist') : txt) + '</a></div>';
   const ordC = g.c ? g.c.slice().sort((x, y) => x.y - y.y) : [];
   const bloques = g.c && g.bl ? g.bl.map(b => ({ b, l: ordC.filter(c => c.y >= b.y0 && c.y <= b.y1) })).filter(o => o.l.length) : null;
   const canc = !g.c ? '' : '<section class="sec"><h2>Canciones, de la primera a la última</h2>' +
