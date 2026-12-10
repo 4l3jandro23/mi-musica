@@ -1834,7 +1834,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-10a';
+const VERSION = '2026-12-10b';
 let _plvHecho = false;
 for (const t of [8000, 25000, 60000]) setTimeout(() => { if (!_plvHecho && S.me) { _plvHecho = true; plVistasDesdeCopias().catch(() => {}); } }, t);
 const CONECTAR = 'mando.html?conectar=mando';
@@ -9747,6 +9747,35 @@ async function vDescartadas(m) {
     '<div class="btnrow">' + (n ? '<button class="btn pri" id="dsVer">' + ic('papelera') + 'Ver las descartadas</button>' : '') + '<button class="btn' + (n ? '' : ' pri') + '" id="dsAct">' + ic('deshacer') + (n ? 'Actualizar' : 'Mirar ahora') + '</button></div></div>';
   const v = m.querySelector('#dsVer'); if (v) v.onclick = () => abrirDescartadas();
   m.querySelector('#dsAct').onclick = () => abrirDescartadas(true);
+  const r = document.createElement('div'); r.className = 'card';
+  r.innerHTML = '<p><b>¿Te arrepientes?</b> Junta en una playlist nueva, «' + NOMBRE_RECUP + '», todas las canciones que has quitado de tus playlists y que hoy no están en ninguna. No toca ninguna otra playlist.</p><button class="btn" id="dsRec">' + ic('rescate') + 'Recuperar lo que quité de playlists</button>';
+  m.appendChild(r); r.querySelector('#dsRec').onclick = recuperarQuitadasPl;
+}
+/* 2026-12-10: lo que estuvo en alguna playlist tuya (historial de playlists) y hoy no está en ninguna
+   va a una playlist nueva. Lee tus playlists despacio (solo las que han cambiado) y añade de 100 en 100. */
+const NOMBRE_RECUP = 'Recuperadas';
+async function recuperarQuitadasPl() {
+  const res = await trabajo(async () => {
+    progreso('Juntando el historial de tus playlists');
+    await plVistasDesdeCopias();
+    const hist = await plVistasTodas();
+    const ix = await indiceLento(true);
+    const ahora = new Set(); for (const pl of ix.pls) for (const p of pl._pistas || []) ahora.add(p.uri);
+    let dest = ix.pls.find(p => esMia(p) && p.name === NOMBRE_RECUP);
+    const ya = new Set(dest ? (dest._pistas || []).map(p => p.uri) : []);
+    const vistos = new Set(), l = [];
+    for (const p of hist) { if (!p.uri || vistos.has(p.uri) || ahora.has(p.uri)) continue; vistos.add(p.uri); l.push(p); }
+    if (!l.length) return { n: 0 };
+    l.sort((a, b) => tAdded(b) - tAdded(a));
+    if (!dest) dest = await crearPlaylist(NOMBRE_RECUP, 'Canciones que quité de mis playlists y recuperé desde la Fonoteca (' + new Date().toLocaleDateString('es-ES') + ').', false);
+    const u = l.map(p => p.uri).filter(x => !ya.has(x));
+    if (u.length) await plAnadir(dest.id, u, null, 'Añadiendo a «' + NOMBRE_RECUP + '»');
+    descartadasSacar(u, dest.id);
+    S.indice = null; S.playlists = null;
+    return { n: u.length };
+  }, 'Buscando lo que quitaste de tus playlists (despacio, para que Spotify no frene)');
+  if (!res) return;
+  toast(res.n ? n$(res.n) + (res.n === 1 ? ' canción recuperada' : ' canciones recuperadas') + ' en «' + NOMBRE_RECUP + '»' : 'No he encontrado nada que hayas quitado de tus playlists', null, 8000);
 }
 function verDescartadas(l, at) {
   if (S.vista && S.fuente && S.fuente.id === 'descartadas') atras();
