@@ -1834,7 +1834,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-10c';
+const VERSION = '2026-12-10d';
 let _plvHecho = false;
 for (const t of [8000, 25000, 60000]) setTimeout(() => { if (!_plvHecho && S.me) { _plvHecho = true; plVistasDesdeCopias().catch(() => {}); } }, t);
 const CONECTAR = 'mando.html?conectar=mando';
@@ -12002,21 +12002,56 @@ if (/^#(vincular|v)=/.test(location.hash)) {
       });
   });
 }
-/* enlace desde Géneros: mando.html#crearpl=Nombre&t=id1,id2… crea una playlist nueva con esas canciones (2 peticiones) */
+/* enlace desde Géneros: mando.html#crearpl=Nombre&t=id1,id2…
+   Si la playlist de esa ficha ya existe (id guardado en K_PL_FICHAS o, si no, buscada por nombre
+   en la copia de tus playlists, sin pedir nada), la ACTUALIZA: cambia la descripción y deja
+   exactamente esas canciones en ese orden (PUT). Si no, la crea (2 peticiones).
+   Solo toca playlists cuyo nombre acaba en «(Fonoteca)». */
+const K_PL_FICHAS = 'fono_pl_fichas';
 if (/^#crearpl=/.test(location.hash)) {
   const hp = new URLSearchParams(location.hash.slice(1));
   const nombre = (hp.get('crearpl') || '').slice(0, 100), ids = (hp.get('t') || '').split(',').filter(x => /^\w{22}$/.test(x)).slice(0, 200);
   history.replaceState(null, '', location.pathname + location.search);
-  if (nombre && ids.length) setTimeout(async () => {
-    const c = await cacheLeer('pls').catch(() => null);
-    const ya = c && c.lista && c.lista.find(p => p && p.name === nombre);
-    if (!await confirmar('Crear «' + nombre + '»', 'Crear', ids.length + ' canciones en una playlist nueva de Spotify.' + (ya ? ' Ojo: ya tienes una playlist con este nombre.' : ''))) return;
-    try {
-      const desc = (hp.get('d') || 'Canciones esenciales de la ficha de la Fonoteca').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (nombre && ids.length && / \(Fonoteca\)$/.test(nombre)) setTimeout(async () => {
+    const desc = (hp.get('d') || 'Canciones esenciales de la ficha de la Fonoteca').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    const uris = ids.map(x => 'spotify:track:' + x);
+    const mapa = leer(K_PL_FICHAS, {});
+    let id = mapa[nombre];
+    if (!id) {
+      const c = await cacheLeer('pls').catch(() => null);
+      const me = S.me || await cacheLeer('me').catch(() => null);
+      const p = c && c.lista && c.lista.find(p => p && p.name === nombre && p.owner && me && p.owner.id === me.id);
+      if (p) id = p.id;
+    }
+    const abrir = pid => ({ txt: 'Abrir', fn: () => window.open('https://open.spotify.com/playlist/' + pid, '_blank') });
+    const crear = async () => {
       const d = await crearPlaylist(nombre, desc, false);
-      await plAnadir(d.id, ids.map(x => 'spotify:track:' + x));
-      toast('Playlist creada: ' + ids.length + ' canciones', { txt: 'Abrir', fn: () => window.open('https://open.spotify.com/playlist/' + d.id, '_blank') }, 8000);
-    } catch (e) { apuntarFallo(e, 'crear playlist de género'); toast('No se pudo crear: ' + (e.message || e)); }
+      mapa[nombre] = d.id; escribir(K_PL_FICHAS, mapa);
+      await plAnadir(d.id, uris);
+      toast('Playlist creada: ' + ids.length + ' canciones', abrir(d.id), 8000);
+    };
+    try {
+      if (id) {
+        if (!await confirmar('Actualizar «' + nombre + '»', 'Actualizar', 'Ya la tienes en Spotify. Se queda exactamente con las ' + ids.length + ' canciones de la ficha, en su orden, y con su descripción.')) return;
+        try {
+          await sp('/playlists/' + id, { method: 'PUT', body: { description: desc } });
+        } catch (e) {
+          if (e.status === 404 || e.status === 403) {
+            delete mapa[nombre]; escribir(K_PL_FICHAS, mapa);
+            if (await confirmar('No se encuentra', 'Crear', 'La playlist «' + nombre + '» ya no existe en Spotify. ¿Crearla de nuevo con ' + ids.length + ' canciones?')) await crear();
+            return;
+          }
+          throw e;
+        }
+        mapa[nombre] = id; escribir(K_PL_FICHAS, mapa);
+        await plReescribir(id, uris);
+        S.playlists = null;
+        toast('Playlist actualizada: ' + ids.length + ' canciones', abrir(id), 8000);
+      } else {
+        if (!await confirmar('Crear «' + nombre + '»', 'Crear', ids.length + ' canciones en una playlist nueva de Spotify.')) return;
+        await crear();
+      }
+    } catch (e) { apuntarFallo(e, 'playlist de género'); toast('No se pudo: ' + (e.message || e)); }
   }, 1500);
 }
 let _ultTraer = Date.now();
