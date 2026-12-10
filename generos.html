@@ -458,7 +458,8 @@ function pagina(g) {
     '<li><span class="ano">' + c.y + '</span><div><div class="c-t">' + esc(c.t) + '<span class="tipo ' + c.k + '">' + TIPO[c.k] + '</span><span class="c-n">' + c.s + '/10</span></div>' +
     '<div class="c-a">' + esc(c.a) + '</div><p class="c-w">' + esc(c.w) + '</p>' +
     '<p class="c-x">' + esc(c.m) + (c.x ? '. ' + esc(c.x) : '') + '</p></div>' +
-    '<div class="bts">' + (c.p ? '<button class="pre" data-p="' + esc(c.p) + '" aria-label="Escuchar 30 segundos">' + PLAY + '</button>' : '') + '<a class="bt-sp" href="' + esc(c.u) + '" target="_blank" rel="noopener" aria-label="Abrir ' + esc(c.t) + ' en Spotify">' + SPOT + '</a></div></li>').join('') + '</ol>' + (g.c.some(c => c.p) ? '<p class="c-x" style="margin-top:6px">▶ escucha 30 segundos aquí mismo; el botón verde abre la canción entera en Spotify.</p>' : '') + '</section>' : '';
+    '<div class="bts">' + (c.p ? '<button class="pre" data-p="' + esc(c.p) + '" aria-label="Escuchar 30 segundos">' + PLAY + '</button>' : '') + '<a class="bt-sp" href="' + esc(c.u) + '" target="_blank" rel="noopener" aria-label="Abrir ' + esc(c.t) + ' en Spotify">' + SPOT + '</a></div></li>').join('') + '</ol>' + (g.c.some(c => c.p) ? '<p class="c-x" style="margin-top:6px">▶ escucha 30 segundos aquí mismo; el botón verde abre la canción entera en Spotify.</p>' : '') +
+    '<div class="acciones" style="margin-top:12px"><a class="play" href="mando.html#' + new URLSearchParams({ crearpl: g.n + ' (Fonoteca)', t: g.c.slice().sort((x, y) => x.y - y.y).map(c => (c.u.match(/track\/(\w+)/) || [])[1]).filter(Boolean).join(',') }) + '">' + SPOT + 'Crear playlist en Spotify con estas ' + g.c.length + '</a></div>' + '</section>' : '';
   const con = conexiones(g);
   const otros = hermanos.filter(o => o !== g && con.indexOf(o) < 0);
   const cerca = otros.slice(Math.max(0, otros.findIndex(o => o.i > g.i) - 4)).slice(0, 8);
