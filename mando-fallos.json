@@ -1,221 +1,60 @@
 {
- "version": "2026-12-07a",
- "at": "2026-12-07T09:54:46.969Z",
- "aparato": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
- "pantalla": "1368x617",
- "pausaSeg": 885,
+ "version": "2026-12-10d",
+ "at": "2026-12-13T22:24:44.349Z",
+ "aparato": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+ "pantalla": "390x844",
+ "pausaSeg": 0,
  "cola": 0,
  "permisosQueFaltan": [],
  "fallos": [
   {
-   "at": 1796637271723,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 15 min (nivel 3)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1796636844898,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 5 min (nivel 2)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1796636331613,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 1 min (nivel 1)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1796585973026,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 1 min (nivel 1)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1796585331649,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 1 min (nivel 1)",
-   "st": 429,
-   "ruta": "GET /playlists/0OxxoNmkGdkL5DSZ5APbCu/items"
-  },
-  {
-   "at": 1796413121531,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 15 min (nivel 3)",
-   "st": 429,
-   "ruta": "GET /me/tracks"
-  },
-  {
-   "at": 1796411888318,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 15 min (nivel 3)",
-   "st": 429,
-   "ruta": "GET /me/tracks"
-  },
-  {
-   "at": 1796410971626,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 15 min (nivel 3)",
-   "st": 429,
-   "ruta": "GET /me/player/recently-played"
-  },
-  {
-   "at": 1796410654241,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 5 min (nivel 2)",
-   "st": 429,
-   "ruta": "GET /me/player/recently-played"
-  },
-  {
-   "at": 1796410172575,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 1 min (nivel 1)",
-   "st": 429,
-   "ruta": "GET /me/tracks"
-  },
-  {
-   "at": 1795971077623,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 15 min (nivel 3)",
-   "st": 429,
-   "ruta": "POST /me/playlists"
-  },
-  {
-   "at": 1795970653009,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 5 min (nivel 2)",
-   "st": 429,
-   "ruta": "DELETE /playlists/4DRC5HghgQNnaCnMaZlbwK/items"
-  },
-  {
-   "at": 1795970568603,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 1 min (nivel 1)",
-   "st": 429,
-   "ruta": "POST /playlists/3O2emrHbsEnA8CokYDz1Cr/items"
-  },
-  {
-   "at": 1795966318630,
-   "donde": "Abriendo la imagen",
-   "msg": "Eso no parece un enlace a una imagen (tiene que empezar por http)",
+   "at": 1797200669347,
+   "donde": "historial de playlists (GitHub)",
+   "msg": "Load failed",
    "st": 0,
    "ruta": ""
   },
   {
-   "at": 1795966288395,
-   "donde": "Abriendo la imagen",
-   "msg": "No he podido abrir esa imagen. Prueba con «Copiar imagen» en el navegador y luego «Pegar».",
+   "at": 1797200669347,
+   "donde": "historial de playlists (GitHub)",
+   "msg": "Load failed",
    "st": 0,
    "ruta": ""
   },
   {
-   "at": 1795966227811,
-   "donde": "Abriendo la imagen",
-   "msg": "No he podido abrir esa imagen. Prueba con «Copiar imagen» en el navegador y luego «Pegar».",
+   "at": 1797200640022,
+   "donde": "historial de playlists (GitHub)",
+   "msg": "Load failed",
    "st": 0,
    "ruta": ""
   },
   {
-   "at": 1795624862252,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 60 min (nivel 5)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
+   "at": 1797200639696,
+   "donde": "historial de playlists (GitHub)",
+   "msg": "Load failed",
+   "st": 0,
+   "ruta": ""
   },
   {
-   "at": 1795622759618,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 30 min (nivel 4)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
+   "at": 1797200639696,
+   "donde": "historial de playlists (GitHub)",
+   "msg": "Load failed",
+   "st": 0,
+   "ruta": ""
   },
   {
-   "at": 1795620763575,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 30 min (nivel 4)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
+   "at": 1797200639695,
+   "donde": "historial de playlists (GitHub)",
+   "msg": "Load failed",
+   "st": 0,
+   "ruta": ""
   },
   {
-   "at": 1795616039941,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 60 min (nivel 5)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1795613916405,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 30 min (nivel 4)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1795608603013,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 15 min (nivel 3)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1795608151164,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 5 min (nivel 2)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1795607505995,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 5 min (nivel 2)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1795606709039,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 5 min (nivel 2)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1795601968431,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 1 min (nivel 1)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1795598710316,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 60 min (nivel 5)",
-   "st": 429,
-   "ruta": "GET /playlists/1IkcFWRacqKCj8GbmDwyTN/items"
-  },
-  {
-   "at": 1795596879369,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 30 min (nivel 4)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1795553992105,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 15 min (nivel 3)",
-   "st": 429,
-   "ruta": "GET /me/playlists"
-  },
-  {
-   "at": 1795553691757,
-   "donde": "freno",
-   "msg": "Spotify ha frenado: pausa de 5 min (nivel 2)",
-   "st": 429,
-   "ruta": "POST /playlists/5CfS4rmWbEY6r0PGRHrz7e/items"
+   "at": 1796756481380,
+   "donde": "cargar",
+   "msg": "null is not an object (evaluating 'x.album')",
+   "st": 0,
+   "ruta": ""
   }
  ],
  "diagnostico": null
