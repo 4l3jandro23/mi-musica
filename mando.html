@@ -1782,6 +1782,8 @@
   .cr-cab .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .cr-cab .chip { flex: none; padding-left: 11px; padding-right: 11px; }
   .cr-barra { height: 4px; margin: 0 auto; max-width: 420px; } .rs-c2.cr-n { margin: 6px 0 8px; } #crZ .rs-p .chip svg { margin-right: 6px; } .cr-arts { margin-top: 12px; }
   #crZ .rs-pila { width: clamp(150px, calc(100dvh - 575px), 340px); margin-bottom: 12px; } #crZ .rs-t h2 { font-size: clamp(19px, 2.6dvh, 25px); }
+  .np-cri { display: flex; justify-content: center; gap: 10px; margin: 14px 0 0; } .np-cri button { display: flex; align-items: center; gap: 7px; border: 0; border-radius: 99px; padding: 10px 18px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: rgba(255,255,255,.16); cursor: pointer; } .np-cri svg { width: 17px; height: 17px; }
+  #caQ { width: 100%; box-sizing: border-box; margin-bottom: 10px; border: 0; border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 16px; background: var(--surface-2); color: var(--fg); } #crBus svg { width: 17px; height: 17px; display: block; margin: 0 !important; } #caL button.obj { background: none; width: 100%; text-align: left; border: 0; font: inherit; color: inherit; cursor: pointer; }
   .cr-ya { border: 0; background: none; color: var(--amber); font: inherit; font-weight: 600; padding: 6px 4px; cursor: pointer; }
   .cr-arts .obj { cursor: pointer; } .cr-arts .cr-x { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: transparent; }
   .cr-arts .cr-x svg { width: 16px; height: 16px; } .cr-arts .fuera .cr-x { background: var(--amber); color: #fff; } .cr-arts .fuera .t { opacity: .45; text-decoration: line-through; }
@@ -1842,7 +1844,7 @@ const K_CREDS = 'musicvault_spotify_creds_v1';
 const K_HIST = 'mando_historial_v1';
 const K_PREFS = 'mando_prefs_v1';
 const API = 'https://api.spotify.com/v1';
-const VERSION = '2026-12-23a';
+const VERSION = '2026-12-23b';
 let _plvHecho = false;
 for (const t of [8000, 25000, 60000]) setTimeout(() => { if (!_plvHecho && S.me) { _plvHecho = true; plVistasDesdeCopias().catch(() => {}); } }, t);
 const CONECTAR = 'mando.html?conectar=mando';
@@ -5028,7 +5030,7 @@ async function vDecidir(m) {
   if (S.tab !== 'decidir' || S.vista) return;
   const cab = cab0 + '<div id="dcCr">' + htmlCriba(E) + '</div>';
   m.innerHTML = cab + '<div class="spin"></div>';
-  m.onclick = e => { if (e.target.closest('#crIr')) abrirCriba(); else if (e.target.closest('#crLeer')) irATab('likes'); };
+  m.onclick = e => { if (e.target.closest('#crIr')) abrirCriba(); else if (e.target.closest('#crSies')) abrirLista('Las que se quedan', E.sies); else if (e.target.closest('#crLeer')) irATab('likes'); };
   let pls; try { pls = await cargarPlaylists(); } catch (e) { m.innerHTML = cab + '<p class="soft">' + esc(explicarError(e)) + '</p>'; return; }
   if (S.tab !== 'decidir' || S.vista) return;
   const ini = PREFS.temporalesIni || (PREFS.temporalesIni = {});
@@ -6538,6 +6540,7 @@ function abrirAhora() {
   if (!el) { el = document.createElement('div'); el.id = 'np'; document.body.append(el); }
   guardaAtras();
   pintarNP(true);
+  if (!ETQ) etqAsegurar().then(() => pintarNP(true)).catch(() => {});
   const s = S.suena;
   if (s && !_likeDe.has(s.uri) && !s.p.local) libTiene([s.uri]).then(r => { _likeDe.set(s.uri, !!r[0]); pintarNP(true); }).catch(() => {});
 }
@@ -6564,9 +6567,11 @@ function pintarNP(todo) {
     '<button class="rb like' + (like ? ' on' : '') + '" id="npLike" aria-label="Me gusta">' + ic('corazon') + '</button></div>' +
     '<input type="range" id="npSeek" min="0" max="' + (s.dur || 1) + '" value="' + pos + '"><div class="tiempos"><span id="npT">' + dur(pos) + '</span><span>' + dur(s.dur || 0) + '</span></div>' +
     '<div class="ctl"><button data-p="shuffle" class="' + (s.shuffle ? 'on' : '') + '">' + ic('aleat') + '</button><button data-p="ant">' + ic('ant') + '</button><button data-p="pp" class="pp">' + ic(s.playing ? 'pausa' : 'play') + '</button><button data-p="sig">' + ic('sig') + '</button><button data-p="repeat" class="' + (s.repeat && s.repeat !== 'off' ? 'on' : '') + '">' + ic('repetir') + '</button></div>' +
+    (npCribable(s) ? '<div class="np-cri"><button data-c="0">' + ic('equis') + 'Fuera</button><button data-c="1">' + ic('check') + 'Se queda</button></div>' : '') +
     '<div class="acc"><button data-a="letra"' + (NPL.on ? ' class="on"' : '') + '>' + ic('lista') + 'Letra</button><button data-a="anadir">' + ic('plus') + 'Playlist</button><button data-a="etq">' + ic('etiqueta') + 'Etiquetar</button>' + (artDe(s.p) ? '<button data-a="seguir"' + (sigoA(artDe(s.p).id) ? ' class="on"' : '') + '>' + ic('persona') + (sigoA(artDe(s.p).id) ? 'Siguiendo' : 'Seguir') + '</button>' : '') + '<button data-a="disp">' + ic('movil') + 'Aparatos</button></div>' +
     (s.vol != null ? '<div class="vol">' + ic('altavoz') + '<input type="range" id="npVol" min="0" max="100" value="' + s.vol + '"></div>' : '') + '</div>';
   el.querySelector('#npX').onclick = cerrarAhora;
+  const nc = el.querySelector('.np-cri'); if (nc) nc.onclick = e => { const b = e.target.closest('[data-c]'); if (b) { nc.remove(); npCribar(s, b.dataset.c === '1'); } };
   if (NPL.on) { engancharLetra(); marcarLetra(true); }
   el.querySelector('#npMas').onclick = () => { const f0 = S.fuente; S.fuente = S.fuente || { kind: 'suelta', name: '', pistas: [s.p] }; hojaPista(s.p); if (!f0) S.fuente = null; };
   el.querySelector('#npLike').onclick = async () => {
@@ -10302,7 +10307,7 @@ async function vRescate(m) {
    ============================================================ */
 const K_CRIBA = 'fono_criba_v1', CRIBA_LOTE = 20;
 const idDe = p => String(p.uri).split(':').pop();
-const cribaLeer = () => { const c = leer(K_CRIBA, null) || {}; if (!Array.isArray(c.fuera)) c.fuera = []; const hoy = claveDia(Date.now()); if (c.hoy !== hoy) { c.hoy = hoy; c.n = 0; } return c; };
+const cribaLeer = () => { const c = leer(K_CRIBA, null) || {}; if (!Array.isArray(c.fuera)) c.fuera = []; const hoy = claveDia(Date.now()); if (!c.dias) c.dias = {}; if (c.hoy !== hoy) { if (c.hoy && c.n) c.dias[c.hoy] = c.n; for (const d of Object.keys(c.dias).sort().slice(0, -13)) delete c.dias[d]; c.hoy = hoy; c.n = 0; } return c; };
 const cribaGuardar = c => { if (!escribir(K_CRIBA, c)) toast('La memoria del navegador está llena: pulsa «Mandar ya» para no perder lo decidido', null, 7000); };
 const cribada = p => ((ETQ && ETQ.cri && ETQ.cri[idDe(p)]) || 0) > 0 || decidida(p);
 function cribaAnotar(ps, si) {
@@ -10319,12 +10324,12 @@ function cribaAnotar(ps, si) {
 async function cribaEstado() {
   await etqAsegurar();
   const lk = await likesFiables(); if (!lk) return null;
-  const C = cribaLeer(), fuera = new Set(C.fuera), vistas = new Set(), pend = []; let si = 0;
+  const C = cribaLeer(), fuera = new Set(C.fuera), vistas = new Set(), pend = [], sies = [];
   for (const p of lk) {
     if (p.local || !/^spotify:track:/.test(p.uri) || fuera.has(p.uri) || vistas.has(p.uri) || _mgSesion.get(p.uri) === false) continue;
-    vistas.add(p.uri); if (cribada(p)) si++; else pend.push(p);
+    vistas.add(p.uri); (cribada(p) ? sies : pend).push(p);
   }
-  return { si, pend, C };
+  return { si: sies.length, sies, pend, C };
 }
 function cribaOrden(ps, modo) {
   if (modo === 'recientes') return ps.slice().sort((a, b) => tAdded(b) - tAdded(a));
@@ -10335,6 +10340,11 @@ function cribaOrden(ps, modo) {
   return [].concat.apply([], Array.from(g).sort((a, b) => n.get(b[0]) - n.get(a[0])).map(x => x[1]));
 }
 const contarArt = ps => { const n = new Map(); for (const p of ps) { const k = fold(artPpal(p)); n.set(k, (n.get(k) || 0) + 1); } return n; };
+/* días que te quedan cribando lo mismo que los últimos días que has cribado (0 = aún no se sabe) */
+function cribaRitmo(C, quedan) {
+  const v = Object.values(C.dias).concat(C.n ? [C.n] : []); if (v.length < 2 || !quedan) return 0;
+  return Math.ceil(quedan / (v.reduce((a, b) => a + b, 0) / v.length));
+}
 let _cribaEnv = null, _cribaEnt = null, _enCriba = false;
 function cribaEnviar() { return _cribaEnv || (_cribaEnv = cribaEnviar0().catch(e => { if (e.message !== 'DETENIDO') toast(explicarError(e) + ' Lo decidido está guardado y se mandará luego.', null, 7000); return -1; }).finally(() => { _cribaEnv = null; })); }
 async function cribaEnviar0() {
@@ -10357,6 +10367,14 @@ async function cribaSalir() {
   const n = cribaLeer().fuera.length; if (!n) return;
   if (await cribaEnviar() > 0) toast(_encolados ? 'Spotify está en pausa: saldrán de Me gusta en cuanto deje' : n$(n) + (n === 1 ? ' canción fuera de Me gusta' : ' canciones fuera de Me gusta') + '. Lo tienes en Descartadas');
 }
+/* la misma criba con lo que está sonando, desde el reproductor a pantalla completa */
+const npCribable = s => !!(ETQ && !s.p.local && /^spotify:track:/.test(s.uri) && _likeDe.get(s.uri) && !cribada({ uri: s.uri }) && !cribaLeer().fuera.includes(s.uri));
+async function npCribar(s, si) {
+  const C = cribaLeer(); C.n++; if (!si) C.fuera.push(s.uri); cribaGuardar(C);
+  if (si) { cribaAnotar([s.p], true); toast('Se queda: no volverá a salir en la criba'); }
+  else { _likeDe.set(s.uri, false); accionPlayer('sig'); if (await cribaEnviar() > 0) toast('«' + s.p.title + '» fuera de Me gusta. Puedes deshacerlo en Cambios'); }
+  pintarNP(true); if (S.vista && S.vista.criba) render();
+}
 function abrirCriba() { const v = { criba: true }; v.pintar = m => vCriba(m, v); abrirVista(v); }
 async function vCriba(m, v) {
   _enCriba = true;
@@ -10369,8 +10387,9 @@ async function vCriba(m, v) {
   const modo = PREFS.cribaModo || 'azar', hechas = [];
   let mazo = cribaOrden(E.pend, modo), si = E.si, ocupado = false, mudo = false, tSon = 0;
   const cnt = contarArt(mazo);
-  m.innerHTML = '<div class="cr-cab"><button class="btn ghost sm back" id="crA">' + ic('atras') + 'Salir</button><div class="chips" id="crM">' + [['azar', 'Mezcladas'], ['artista', 'Por artista'], ['recientes', 'Recientes']].map(o => '<button class="chip' + (modo === o[0] ? ' on' : '') + '" data-m="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div><div id="crZ"></div>';
+  m.innerHTML = '<div class="cr-cab"><button class="btn ghost sm back" id="crA">' + ic('atras') + 'Salir</button><div class="chips" id="crM"><button class="chip" id="crBus" aria-label="Elegir artista" title="Elegir artista">' + ic('buscar') + '</button>' + [['azar', 'Al azar'], ['artista', 'Por artista'], ['recientes', 'Recientes']].map(o => '<button class="chip' + (modo === o[0] ? ' on' : '') + '" data-m="' + o[0] + '">' + o[1] + '</button>').join('') + '</div></div><div id="crZ"></div>';
   $('#crA').onclick = atras;
+  $('#crBus').onclick = () => elegirArtista();
   $('#crM').onclick = e => { const b = e.target.closest('[data-m]'); if (b && b.dataset.m !== modo) { PREFS.cribaModo = b.dataset.m; guardarPrefs(); render(); } };
   const Z = $('#crZ');
   const sonar = p => reproducir({ uris: [p.uri], position_ms: PREFS.cribaIni ? 0 : Math.round((p.ms || 0) * 0.3) });
@@ -10438,6 +10457,20 @@ async function vCriba(m, v) {
     const l = h.sies.concat(h.noes), C = cribaLeer(); C.n = Math.max(0, C.n - l.length); cribaGuardar(C);
     cuenta(l, 1); mazo = l.concat(mazo); if (vivo()) pintar();
   };
+  /* de más a menos canciones: con los primeros se avanza mucho en poco rato */
+  const elegirArtista = () => {
+    if (ocupado) return;
+    const g = new Map(); for (const p of mazo) { const k = fold(artPpal(p)); (g.get(k) || g.set(k, []).get(k)).push(p); }
+    const l = Array.from(g).sort((a, b) => b[1].length - a[1].length);
+    hoja('<h2>Cribar un artista</h2><p class="soft">' + n$(l.length) + (l.length === 1 ? ' artista' : ' artistas') + ' por cribar, primero los que más canciones tienen.</p><input type="search" id="caQ" placeholder="Busca un artista" aria-label="Busca un artista" autocomplete="off"><div class="lista-obj" id="caL"></div>', h => {
+      const pinta = () => {
+        const q = fold(h.querySelector('#caQ').value.trim()), v = l.filter(x => !q || x[0].includes(q));
+        h.querySelector('#caL').innerHTML = v.slice(0, 60).map(([k, ps]) => '<button class="obj" data-k="' + esc(k) + '">' + imgOph(ps[0].cover, 'disco') + '<div class="t"><div class="t1 nowrap">' + esc(artPpal(ps[0])) + '</div><div class="t2">' + n$(ps.length) + (ps.length === 1 ? ' canción' : ' canciones') + '</div></div></button>').join('') + (v.length > 60 ? '<p class="soft tiny">Y ' + n$(v.length - 60) + ' más: búscalos arriba.</p>' : v.length ? '' : '<p class="soft">No te queda nadie con ese nombre por cribar.</p>');
+      };
+      h.querySelector('#caQ').oninput = pinta; pinta();
+      h.querySelector('#caL').onclick = e => { const b = e.target.closest('[data-k]'); if (b) porArtista(g.get(b.dataset.k)[0]); };
+    });
+  };
   /* un artista entero de una vez: toca las que quieras quitar, el resto se queda */
   const porArtista = p0 => {
     if (ocupado) return;
@@ -10472,11 +10505,11 @@ async function vCriba(m, v) {
 /* la tarjeta de «Por decidir» y la de Inicio */
 function htmlCriba(E) {
   if (!E) return '<div class="card"><h3 style="margin-top:0">Cribar Me gusta</h3><p class="soft">Primero hay que leer tus Me gusta enteros una vez en este aparato. Va despacio para que Spotify no frene.</p><button class="btn pri" id="crLeer">' + ic('corazon') + 'Leer mis Me gusta</button></div>';
-  const q = E.pend.length, tot = q + E.si;
+  const q = E.pend.length, tot = q + E.si, rit = cribaRitmo(E.C, q);
   return '<div class="card dc-res"><div class="dc-num"><b>' + n$(q) + '</b> ' + (q === 1 ? 'canción' : 'canciones') + ' de Me gusta por cribar' + (E.si ? ' · <span class="mute">' + n$(E.si) + ' se quedan</span>' : '') + '</div>' +
     '<div class="tr-barra"><i class="me" style="width:' + (tot ? (100 * E.si / tot).toFixed(1) : 0) + '%"></i></div>' +
-    '<p class="soft tiny" style="margin:8px 0 0">Desliza a la derecha si se queda y a la izquierda si ya no te gusta. Para cuando quieras: sigue donde lo dejaste, también en tu otro aparato.' + (E.C.n ? ' Hoy llevas ' + n$(E.C.n) + '.' : '') + '</p>' +
-    '<div class="btnrow">' + (q ? '<button class="btn pri" id="crIr">' + ic('play') + (E.si || E.C.n ? 'Seguir cribando' : 'Empezar a cribar') + '</button>' : '<b>¡Todo cribado!</b>') + '</div></div>';
+    '<p class="soft tiny" style="margin:8px 0 0">Desliza a la derecha si se queda y a la izquierda si ya no te gusta. Para cuando quieras: sigue donde lo dejaste, también en tu otro aparato.' + (E.C.n ? ' Hoy llevas ' + n$(E.C.n) + '.' : '') + (rit ? ' A tu ritmo, acabas en ' + (rit === 1 ? '1 día' : n$(rit) + ' días') + ' de criba.' : '') + '</p>' +
+    '<div class="btnrow">' + (q ? '<button class="btn pri" id="crIr">' + ic('play') + (E.si || E.C.n ? 'Seguir cribando' : 'Empezar a cribar') + '</button>' : '<b>¡Todo cribado!</b>') + (E.si ? '<button class="btn" id="crSies">' + ic('corazon') + 'Las que se quedan</button>' : '') + '</div></div>';
 }
 async function vArtistas(m) {
   if (!S.artistas) { const c = S.segCache || await cacheLeer('seguidos'); if (c && c.length) S.artistas = S.segCache = c; }
